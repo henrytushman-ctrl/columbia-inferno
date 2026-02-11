@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Columbia Inferno — Abandon All Hope, Ye Who Enter Housing</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --fire-1: #ff4500;
+    --fire-2: #ff6a00;
+    --fire-3: #ff8c00;
+    --ember: #8b0000;
+    --deep: #1a0000;
+    --abyss: #0a0000;
+    --ice: #4a7a9b;
+    --ice-glow: #6ec6ff;
+    --text: #e8d5b7;
+    --text-dim: #8a7a6a;
+    --gold: #d4a84b;
+  }
+
+  body {
+    font-family: 'Crimson Text', Georgia, serif;
+    background: var(--abyss);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── PARTICLE CANVAS ── */
+  #particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+  .screen.active { display: flex; }
+
+  /* ── TITLE SCREEN ── */
+  #title-screen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: var(--abyss);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  #title-screen.hidden {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+  #title-screen h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    background: linear-gradient(180deg, var(--fire-3), var(--fire-1), var(--ember));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+  .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.9rem, 2vw, 1.3rem);
+    color: var(--text-dim);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+  .epigraph {
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--gold);
+    max-width: 500px;
+    text-align: center;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0.85;
+  }
+  #enter-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 3rem;
+    background: transparent;
+    color: var(--fire-2);
+    border: 2px solid var(--fire-1);
+    cursor: pointer;
+    transition: all 0.4s ease;
+  }
+  #enter-btn:hover {
+    background: var(--fire-1);
+    color: var(--abyss);
+    box-shadow: 0 0 40px rgba(255, 69, 0, 0.5);
+  }
+  @keyframes titlePulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+
+  /* ── MAP SCREEN ── */
+  #map-screen {
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+  .map-header {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+  .map-subheader {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  /* Funnel */
+  .funnel { position: relative; width: 100%; max-width: 800px; }
+
+  .zone-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: center;
+    margin: 0.75rem 0 0.5rem;
+    opacity: 0.7;
+  }
+
+  .gate-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1.2rem 0;
+  }
+  .gate-divider::before,
+  .gate-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--fire-1), transparent);
+  }
+  .gate-divider-content {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fire-1);
+    white-space: nowrap;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid rgba(255,69,0,0.3);
+    background: rgba(255,69,0,0.05);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .gate-guard {
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .circle-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .circle-row:hover { transform: scale(1.02); }
+  .circle-row:hover .circle-bar { filter: brightness(1.4); }
+  .circle-row.locked { cursor: default; opacity: 0.4; }
+  .circle-row.locked:hover { transform: none; }
+  .circle-row.locked:hover .circle-bar { filter: none; }
+  .circle-row.completed .circle-bar { box-shadow: inset 0 0 20px rgba(100,255,100,0.1); }
+
+  .circle-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    width: 30px;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .circle-bar {
+    height: 56px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.4s ease;
+    overflow: hidden;
+  }
+  .circle-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 50%, rgba(0,0,0,0.2) 100%);
+  }
+  .circle-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.75rem, 1.5vw, 1rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    z-index: 1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    text-align: center;
+    padding: 0 1rem;
+  }
+  .circle-sin {
+    font-family: 'Crimson Text', serif;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    width: 90px;
+    margin-left: 12px;
+    flex-shrink: 0;
+    font-style: italic;
+  }
+
+  .circle-row[data-circle="1"] .circle-bar { background: linear-gradient(135deg, #555, #3a3a3a); width: 95%; }
+  .circle-row[data-circle="2"] .circle-bar { background: linear-gradient(135deg, #9b2d5e, #6b1d3e); width: 88%; }
+  .circle-row[data-circle="3"] .circle-bar { background: linear-gradient(135deg, #b85c1e, #7a3d12); width: 81%; }
+  .circle-row[data-circle="4"] .circle-bar { background: linear-gradient(135deg, #c49b1a, #8a6d10); width: 74%; }
+  .circle-row[data-circle="5"] .circle-bar { background: linear-gradient(135deg, #8b0000, #5c0000); width: 67%; }
+  .circle-row[data-circle="6"] .circle-bar { background: linear-gradient(135deg, #6b1010, #3a0808); width: 60%; }
+  .circle-row[data-circle="7"] .circle-bar { background: linear-gradient(135deg, #4a0e0e, #2a0505); width: 53%; }
+  .circle-row[data-circle="8"] .circle-bar { background: linear-gradient(135deg, #2a1535, #180a20); width: 44%; }
+  .circle-row[data-circle="9"] .circle-bar { background: linear-gradient(135deg, var(--ice), #2a4a5a); width: 35%; }
+
+  .connector {
+    width: 2px;
+    height: 18px;
+    background: linear-gradient(180deg, rgba(255,69,0,0.3), rgba(255,69,0,0.1));
+    margin: 0 auto;
+  }
+
+  .progress-container {
+    width: 100%;
+    max-width: 800px;
+    margin-top: 2.5rem;
+    text-align: center;
+  }
+  .progress-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--fire-1), var(--ice));
+    width: 0%;
+    transition: width 0.6s ease;
+    border-radius: 2px;
+  }
+
+  /* ── GAME SCREEN ── */
+  #game-screen {
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    min-height: 100vh;
+  }
+
+  .game-header {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .game-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .game-circle-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #fff;
+  }
+  .game-circle-sin {
+    font-size: 0.85rem;
+    color: var(--gold);
+    font-style: italic;
+  }
+  .game-zone-badge {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    background: rgba(255, 140, 0, 0.1);
+    border: 1px solid rgba(255, 140, 0, 0.25);
+    color: var(--fire-3);
+    white-space: nowrap;
+  }
+  .game-zone-badge.outside {
+    background: rgba(100, 180, 255, 0.08);
+    border-color: rgba(100,180,255,0.2);
+    color: var(--ice-glow);
+  }
+
+  .game-back-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    background: none;
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+  .game-back-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  /* Scene area */
+  .scene-area {
+    width: 100%;
+    max-width: 700px;
+    flex: 1;
+  }
+
+  .character-display {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .character-display.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .character-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .character-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .character-name {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .character-role {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .dialogue-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 1.5rem;
+    min-height: 120px;
+    margin-bottom: 1.5rem;
+    line-height: 1.85;
+    font-size: 1.08rem;
+    position: relative;
+    cursor: pointer;
+  }
+  .dialogue-box .narrator-text {
+    font-style: italic;
+    color: var(--text-dim);
+  }
+  .dialogue-box .npc-text {
+    color: var(--text);
+  }
+  .dialogue-box .guard-text {
+    color: #b8c8d8;
+  }
+
+  .click-hint {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.8rem;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.15);
+    letter-spacing: 0.1em;
+    animation: clickPulse 2s ease-in-out infinite;
+  }
+  @keyframes clickPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+  }
+
+  /* Choice buttons */
+  .choices-area {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .choice-btn {
+    font-family: 'Crimson Text', serif;
+    font-size: 1.05rem;
+    padding: 1rem 1.3rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.3s ease;
+    line-height: 1.5;
+  }
+  .choice-btn:hover {
+    background: rgba(255,69,0,0.08);
+    border-color: var(--fire-1);
+    color: #fff;
+    transform: translateX(4px);
+  }
+  .choice-btn .choice-marker {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--fire-2);
+    margin-right: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .continue-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.8rem 2rem;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid rgba(255,255,255,0.12);
+    cursor: pointer;
+    transition: all 0.3s;
+    align-self: flex-end;
+  }
+  .continue-btn:hover {
+    color: var(--fire-2);
+    border-color: var(--fire-1);
+  }
+
+  /* Input fields */
+  .input-container {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .input-field {
+    font-family: 'Crimson Text', serif;
+    font-size: 1.08rem;
+    padding: 0.85rem 1rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    color: #fff;
+    flex: 1;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .input-field:focus {
+    border-color: var(--fire-2);
+    background: rgba(255,255,255,0.07);
+  }
+  .input-field::placeholder {
+    color: rgba(255,255,255,0.2);
+    font-style: italic;
+  }
+  .input-submit {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    padding: 0.85rem 1.3rem;
+    background: transparent;
+    color: var(--fire-2);
+    border: 1px solid var(--fire-1);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .input-submit:hover {
+    background: var(--fire-1);
+    color: var(--abyss);
+  }
+  .input-submit:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* ── CHALLENGE UI ── */
+  .challenge-area {
+    width: 100%;
+    max-width: 700px;
+  }
+  .challenge-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--fire-2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .challenge-prompt {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .challenge-feedback {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    opacity: 0;
+    transform: translateY(5px);
+    transition: all 0.3s ease;
+  }
+  .challenge-feedback.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .challenge-feedback.fail {
+    background: rgba(139,0,0,0.15);
+    border: 1px solid rgba(139,0,0,0.3);
+    color: #e8a0a0;
+  }
+  .challenge-feedback.success {
+    background: rgba(0,100,0,0.15);
+    border: 1px solid rgba(0,100,0,0.3);
+    color: #a0e8a0;
+  }
+
+  /* Door-specific styling */
+  .doors-container {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin: 1.5rem 0;
+  }
+  .door-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    padding: 2.5rem 1.5rem;
+    background: linear-gradient(180deg, rgba(60,50,40,0.4), rgba(30,25,20,0.6));
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 4px 4px 0 0;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    max-width: 180px;
+    text-align: center;
+    position: relative;
+  }
+  .door-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 40%;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .door-btn:hover {
+    background: linear-gradient(180deg, rgba(80,60,40,0.5), rgba(40,30,20,0.7));
+    border-color: var(--fire-2);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(255,69,0,0.15);
+  }
+
+  /* Victory */
+  .victory-box {
+    background: rgba(0,100,0,0.05);
+    border: 1px solid rgba(100,255,100,0.1);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    margin: 2rem 0;
+  }
+  .victory-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+  }
+  .victory-text {
+    line-height: 1.8;
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+  }
+  .victory-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.8rem 2.5rem;
+    background: transparent;
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    cursor: pointer;
+    transition: all 0.4s;
+  }
+  .victory-btn:hover {
+    background: var(--gold);
+    color: var(--abyss);
+  }
+
+  /* Locked overlay */
+  .locked-toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    background: rgba(20,10,5,0.95);
+    border: 1px solid rgba(255,69,0,0.3);
+    padding: 0.8rem 1.5rem;
+    border-radius: 6px;
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.4s ease;
+    pointer-events: none;
+  }
+  .locked-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--abyss); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,69,0,0.3); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .circle-sin { display: none; }
+    .circle-number { width: 20px; font-size: 0.75rem; }
+    .doors-container { flex-direction: column; align-items: center; }
+    .door-btn { max-width: 100%; padding: 1.5rem 1rem; }
+    .game-header { flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- ══════ TITLE SCREEN ══════ -->
+<div id="title-screen" class="screen active">
+  <h1>Columbia Inferno</h1>
+  <div class="subtitle">A Descent Through Housing</div>
+  <div class="epigraph">
+    "Abandon all hope, ye who enter<br>the housing lottery."<br>
+    <span style="font-size: 0.9rem; color: var(--text-dim);">— Vergil, probably</span>
+  </div>
+  <button id="enter-btn">Descend</button>
+</div>
+
+<!-- ══════ MAP SCREEN ══════ -->
+<div id="map-screen" class="screen">
+  <div class="map-header">The Nine Circles</div>
+  <div class="map-subheader">Select a circle to explore its depths</div>
+  <div class="funnel" id="funnel"></div>
+  <div class="progress-container">
+    <div class="progress-label">Descent Progress</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ GAME SCREEN ══════ -->
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <div class="game-header-left">
+      <div class="game-circle-title" id="game-title"></div>
+      <div class="game-circle-sin" id="game-sin"></div>
+    </div>
+    <div style="display:flex;gap:0.75rem;align-items:center;">
+      <span class="game-zone-badge" id="game-zone-badge"></span>
+      <button class="game-back-btn" id="game-back-btn">Map</button>
+    </div>
+  </div>
+  <div class="scene-area" id="scene-area">
+    <div class="character-display" id="character-display">
+      <div class="character-avatar" id="char-avatar"></div>
+      <div class="character-info">
+        <div class="character-name" id="char-name"></div>
+        <div class="character-role" id="char-role"></div>
+      </div>
+    </div>
+    <div class="dialogue-box" id="dialogue-box">
+      <span id="dialogue-text"></span>
+      <div class="click-hint" id="click-hint">click to continue</div>
+    </div>
+  </div>
+  <div class="choices-area" id="choices-area"></div>
+  <div class="challenge-area" id="challenge-area" style="display:none;"></div>
+</div>
+
+<!-- ══════ LOCKED TOAST ══════ -->
+<div class="locked-toast" id="locked-toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  CIRCLE DEFINITIONS — Map metadata
+// ══════════════════════════════════════════════════════════
+const circleMeta = [
+  { number: 1, name: "EC", sin: "Limbo", zone: "inside" },
+  { number: 2, name: "Carmen", sin: "Lust", zone: "inside" },
+  { number: 3, name: "John Jay", sin: "Gluttony", zone: "inside" },
+  { number: 4, name: "Wallach", sin: "Greed", zone: "inside" },
+  { number: 5, name: "Furnald", sin: "Wrath", zone: "inside" },
+  { number: 6, name: "Wien", sin: "Heresy", zone: "inside" },
+  { number: 7, name: "Sorority Houses", sin: "Fraud", zone: "outside" },
+  { number: 8, name: "Frat Houses", sin: "Violence", zone: "outside" },
+  { number: 9, name: "The Streets", sin: "Treachery", zone: "outside" },
+];
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 1: EC — LIMBO
+// ══════════════════════════════════════════════════════════
+const circle1 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You step through the doors of East Campus. The hallway stretches in both directions \u2014 identical, fluorescent, infinite. A faint hum of indecision saturates the air. Somewhere, a whiteboard reads \"Movie Night Friday!\" in handwriting from a month ago. Nobody came. Welcome to the First Circle."
+    },
+    {
+      type: "narration",
+      text: "EC is not a freshman dorm. That's the thing. People of every year wash up here \u2014 drawn in by the lottery, by circumstance, by a failure to commit to anywhere better. And yet the freshmen who land here are the most lost of all. No built-in community. No identity. Just hallways."
+    },
+
+    // ── NPC 1: THE UNDECLARED WANDERER ──
+    {
+      type: "dialogue",
+      character: { name: "The Undeclared Wanderer", avatar: "\uD83E\uDDED", role: "Has been 'exploring options' for three semesters" },
+      text: "Hey... do you know where \u2014 actually, never mind. Do you ever feel like you're just walking through hallways? Like, existentially?"
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What's your major?",
+          response: "Me? I'm... exploring. I've been exploring for three semesters now. My advisor says it's fine. The look in her eyes says otherwise. I went to an econ lecture, a comp sci lab, and a pottery class last week. I signed up for none of them."
+        },
+        {
+          text: "How long have you been wandering these halls?",
+          response: "Time doesn't really work here. I came in for some event during orientation and just... never stopped orienting. Every week feels like syllabus week if you believe hard enough. I've introduced myself to my RA four separate times."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Undeclared Wanderer", avatar: "\uD83E\uDDED", role: "Has been 'exploring options' for three semesters" },
+      text: "Wait \u2014 enough about me and my spiral. What's YOUR major? At least one of us should have a direction."
+    },
+    {
+      type: "input",
+      character: { name: "The Undeclared Wanderer", avatar: "\uD83E\uDDED", role: "Has been 'exploring options' for three semesters" },
+      prompt: "So what's your major?",
+      placeholder: "Enter your major...",
+      stateKey: "playerMajor",
+      response: "{playerMajor}? Huh. I almost did that. I also almost did seven other things. \"Almost\" is basically my major at this point. Must be nice \u2014 having a direction. I tried that once. It lasted a week."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Undeclared Wanderer", avatar: "\uD83E\uDDED", role: "Has been 'exploring options' for three semesters" },
+      text: "I went to six club meetings last week and signed up for none of them. I've started four different workout routines. I have three half-written essays on my laptop for classes I'm not sure I'm still enrolled in. Is this what college is? Or is this just... what EC is?"
+    },
+
+    // ── NPC 2: THE GHOST ROOMMATE'S ROOMMATE ──
+    {
+      type: "dialogue",
+      character: { name: "The Ghost Roommate's Roommate", avatar: "\uD83D\uDC7B", role: "Has a roommate. Technically." },
+      text: "Oh \u2014 you're looking for my roommate? Yeah. Good luck. I've lived with them for two months. I've seen them exactly once. Move-in day. Their stuff is here. The bed is sometimes slept in. There's a half-eaten granola bar on the desk from September."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Have you tried texting them?",
+          response: "Every day. Blue bubbles. Read receipts on. Never a response. I left a note on their pillow once. The next morning it was gone and replaced with a different granola bar. I've stopped trying to understand. I just accept the granola bars now."
+        },
+        {
+          text: "Maybe they transferred out?",
+          response: "That's what I told myself. But their closet is full. Their shower caddy appears and disappears like it has its own schedule. Last Tuesday I heard the door open at 3 AM. By the time I turned on the light \u2014 nothing. Just a new granola bar. The RA says they 'exist on paper.' What does that even mean?"
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Ghost Roommate's Roommate", avatar: "\uD83D\uDC7B", role: "Has a roommate. Technically." },
+      text: "Where are you from, anyway? I keep hoping I'll meet someone in this building who's from the same zip code as me. Or at least the same dimension."
+    },
+    {
+      type: "input",
+      character: { name: "The Ghost Roommate's Roommate", avatar: "\uD83D\uDC7B", role: "Has a roommate. Technically." },
+      prompt: "Where are you from?",
+      placeholder: "Enter your hometown...",
+      stateKey: "playerHometown",
+      response: "{playerHometown}. My roommate might be from there too. I genuinely wouldn't know. I don't know anything about them except their taste in granola bars. ...If you see someone from {playerHometown} carrying a Nature Valley, let me know."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Ghost Roommate's Roommate", avatar: "\uD83D\uDC7B", role: "Has a roommate. Technically." },
+      text: "Sometimes I wonder if I'm the ghost. Like \u2014 what if everyone in EC is just haunting the building, going through the motions, existing on paper? ...Anyway. If you see someone carrying a granola bar, tell them their mom called."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "You round a corner and reach the security desk. A Public Safety officer sits beneath the flickering fluorescents, CUID scanner in hand, expression somewhere between boredom and enlightenment."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Officer Styx", avatar: "\uD83D\uDEE1\uFE0F", role: "Columbia Public Safety \u2014 EC Post" },
+      text: "CUID. Hold it to the scanner. ...Alright, I need a name for the log. What do you go by?"
+    },
+    {
+      type: "input",
+      character: { name: "Officer Styx", avatar: "\uD83D\uDEE1\uFE0F", role: "Columbia Public Safety \u2014 EC Post" },
+      prompt: "Name for the log?",
+      placeholder: "Enter your name...",
+      stateKey: "playerName",
+      response: "{playerName}. *writes it down slowly* ...{playerName}. Got it. You're cleared, {playerName}. Not that it matters much down here. I check names all day. The names check out. Nobody's going anywhere. Nobody's coming from anywhere."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "How long have you been stationed here, officer?",
+          response: "I... don't remember when I started this shift. What day is it? Tuesday? It's always Tuesday in EC. I keep a tally on this napkin but I lost count. The last interesting thing that happened was a kid asked me for directions to his own room. I pointed down the hall. He's still walking."
+        },
+        {
+          text: "Is there a way out of this place?",
+          response: "Out? Sure. End of the hall. Three doors. Nobody takes them, though. Can't decide which one. They just stand there, weighing options, making pro-con lists on their phones, and eventually wandering back this way. Limbo isn't a prison, {playerName}. It's a waiting room nobody leaves."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "At the end of the hall, the fluorescent lights narrow to a point. Three doors materialize from the haze. Before them stands the Guardian of the First Circle \u2014 the Front Desk Sentinel, ancient and unblinking."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Front Desk Sentinel", avatar: "\u2694\uFE0F", role: "Guardian of the First Circle" },
+      text: "So. {playerName}. A {playerMajor} major from {playerHometown}. You've walked these halls. You've met the wanderers \u2014 the ones who can't pick a major, a club, or even whether their roommate exists. You've seen what indecision does. It doesn't destroy you. That would at least be dramatic. It just... pauses you. Forever."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Front Desk Sentinel", avatar: "\u2694\uFE0F", role: "Guardian of the First Circle" },
+      text: "The only way out of Limbo is to do what none of them could. You must make a decision. Not the right one. There is no right one. You must simply... decide. And mean it."
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    name: "The Three Doors",
+    type: "doors",
+    intro: "Three doors stand before you in the fluorescent haze. Each is labeled in that noncommittal font that EC seems to generate from its walls. Behind one is the way forward. Behind the others \u2014 also the way forward. The doors don't care which you pick. The question is whether you can pick at all.",
+    doors: [
+      { label: "PROBABLY FINE", sublabel: "A door that makes no promises" },
+      { label: "COULD BE WORSE", sublabel: "Aggressively neutral" },
+      { label: "WE'LL SEE", sublabel: "Commitment-phobic by design" },
+    ],
+    confirmPrompt: "Your hand rests on the door. It hums faintly. A voice \u2014 maybe the building's, maybe your own \u2014 asks:\n\n\"Are you certain, {playerName}? Once you step through, you cannot come back to weigh your options. You cannot stand in this hallway forever. Are you sure?\"",
+    commitText: "Yes. I've made my decision.",
+    retreatText: "Wait... let me reconsider.",
+    retreatResponse: "You pull your hand back. The doors shimmer and reset, patient as always. Somewhere behind you, the Undeclared Wanderer nods knowingly. \"Yeah,\" they whisper. \"That's what we all say.\"\n\nIndecision is not a wall. It's a current. It pulls you gently back to where you started, and you barely notice you've moved.",
+    successResponse: "The door opens \u2014 not because it was the right one. They all were. It opens because you finally made a decision. In a building full of people who can't commit to a major, a club, or even a wave goodbye, {playerName} from {playerHometown} chose a door and meant it. And that was enough.",
+  },
+
+  victory: "Behind you, the hallway of EC collapses into fog. The Undeclared Wanderer watches you go, one hand half-raised in a wave they'll never commit to. The Ghost Roommate's door clicks shut. Officer Styx writes your name in the log one more time, just to be sure.\n\nYou passed, {playerName} \u2014 because you finally made a decision. Not the right one. Just one. That's all Limbo ever asked, and it's the one thing nobody here could do.\n\nCircle One \u2014 complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLES 2-9: Coming soon (locked)
+// ══════════════════════════════════════════════════════════
+const circleGameData = {
+  1: circle1,
+  // 2-9 will be added one floor at a time
+};
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+let state = {
+  completed: new Set(),
+  currentCircle: null,
+  sceneIndex: 0,
+  phase: 'scenes', // 'scenes' | 'challenge' | 'victory'
+  challengeState: {},
+  playerData: {},
+  typing: false,
+  typingResolve: null,
+};
+
+// Template resolver — replaces {playerName}, {playerMajor}, etc.
+function resolveText(text) {
+  if (!text) return text;
+  return text.replace(/\{(\w+)\}/g, (match, key) => {
+    return state.playerData[key] || match;
+  });
+}
+
+function saveState() {
+  localStorage.setItem('columbiaInferno2', JSON.stringify({
+    completed: [...state.completed]
+  }));
+}
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem('columbiaInferno2'));
+    if (d && d.completed) state.completed = new Set(d.completed);
+  } catch(e) {}
+}
+
+function isUnlocked(num) {
+  if (num === 1) return true;
+  return state.completed.has(num - 1);
+}
+function hasGameData(num) {
+  return !!circleGameData[num];
+}
+
+// ══════════════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── TITLE → MAP ──
+document.getElementById('enter-btn').addEventListener('click', () => {
+  document.getElementById('title-screen').classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('title-screen').classList.remove('active');
+    showScreen('map-screen');
+  }, 800);
+});
+
+// ── MAP BACK ──
+document.getElementById('game-back-btn').addEventListener('click', () => {
+  showScreen('map-screen');
+  buildMap();
+});
+
+// ══════════════════════════════════════════════════════════
+//  MAP
+// ══════════════════════════════════════════════════════════
+function buildMap() {
+  const funnel = document.getElementById('funnel');
+  funnel.innerHTML = '';
+
+  const insideLabel = document.createElement('div');
+  insideLabel.className = 'zone-label';
+  insideLabel.textContent = 'Within the Gates';
+  funnel.appendChild(insideLabel);
+
+  circleMeta.forEach((c, i) => {
+    if (c.number === 7) {
+      const gate = document.createElement('div');
+      gate.className = 'gate-divider';
+      gate.innerHTML = `<div class="gate-divider-content">The Gates of Columbia<span class="gate-guard">Public Safety stands watch \u2014 show your CUID or turn back</span></div>`;
+      funnel.appendChild(gate);
+      const outLabel = document.createElement('div');
+      outLabel.className = 'zone-label';
+      outLabel.textContent = 'Beyond the Gates';
+      funnel.appendChild(outLabel);
+    }
+
+    const row = document.createElement('div');
+    row.className = 'circle-row';
+    row.dataset.circle = c.number;
+
+    const unlocked = isUnlocked(c.number);
+    const completed = state.completed.has(c.number);
+    const hasData = hasGameData(c.number);
+
+    if (!unlocked) row.classList.add('locked');
+    if (completed) row.classList.add('completed');
+
+    const statusIcon = completed ? ' \u2713' : (!unlocked ? ' \uD83D\uDD12' : '');
+
+    row.innerHTML = `
+      <span class="circle-number">${c.number}</span>
+      <div class="circle-bar">
+        <span class="circle-label">${c.name}${statusIcon}</span>
+      </div>
+      <span class="circle-sin">${c.sin}</span>
+    `;
+
+    row.addEventListener('click', () => {
+      if (!unlocked) {
+        showToast(`Complete Circle ${c.number - 1} to unlock this depth`);
+        return;
+      }
+      if (!hasData) {
+        showToast('This circle awaits its architect... coming soon');
+        return;
+      }
+      enterCircle(c.number);
+    });
+
+    funnel.appendChild(row);
+
+    if (i < circleMeta.length - 1 && c.number !== 6) {
+      const conn = document.createElement('div');
+      conn.className = 'connector';
+      funnel.appendChild(conn);
+    }
+  });
+
+  const pct = (state.completed.size / circleMeta.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('locked-toast');
+  toast.textContent = msg;
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), 2500);
+}
+
+// ══════════════════════════════════════════════════════════
+//  GAME ENGINE
+// ══════════════════════════════════════════════════════════
+function enterCircle(num) {
+  const data = circleGameData[num];
+  const meta = circleMeta.find(c => c.number === num);
+  if (!data || !meta) return;
+
+  state.currentCircle = num;
+  state.sceneIndex = 0;
+  state.phase = 'scenes';
+  state.challengeState = {};
+
+  // Set header
+  document.getElementById('game-title').textContent = `Circle ${num}: ${meta.name}`;
+  document.getElementById('game-sin').textContent = `The Sin of ${meta.sin}`;
+  const badge = document.getElementById('game-zone-badge');
+  badge.textContent = meta.zone === 'inside' ? 'Within the Gates' : 'Beyond the Gates';
+  badge.className = 'game-zone-badge' + (meta.zone === 'outside' ? ' outside' : '');
+
+  showScreen('game-screen');
+  renderCurrentScene();
+}
+
+function renderCurrentScene() {
+  const data = circleGameData[state.currentCircle];
+  if (!data) return;
+
+  const choicesArea = document.getElementById('choices-area');
+  const challengeArea = document.getElementById('challenge-area');
+  choicesArea.innerHTML = '';
+  challengeArea.style.display = 'none';
+
+  if (state.phase === 'victory') {
+    renderVictory(data.victory);
+    return;
+  }
+
+  if (state.phase === 'challenge') {
+    renderChallenge(data.challenge);
+    return;
+  }
+
+  // Scenes phase
+  const scene = data.scenes[state.sceneIndex];
+  if (!scene) return;
+
+  if (scene.type === 'challenge') {
+    state.phase = 'challenge';
+    renderChallenge(data.challenge);
+    return;
+  }
+
+  if (scene.type === 'narration') {
+    hideCharacter();
+    showDialogue(resolveText(scene.text), 'narrator-text', () => {
+      showContinueButton();
+    });
+  }
+  else if (scene.type === 'dialogue') {
+    showCharacter(scene.character);
+    const cssClass = scene.character.role && scene.character.role.includes('Public Safety') ? 'guard-text' : 'npc-text';
+    showDialogue(resolveText(scene.text), cssClass, () => {
+      showContinueButton();
+    });
+  }
+  else if (scene.type === 'input') {
+    if (scene.character) showCharacter(scene.character);
+    hideDialogueHint();
+    renderInput(scene);
+  }
+  else if (scene.type === 'choice') {
+    // Choices — keep existing character visible
+    hideDialogueHint();
+    renderChoices(scene.choices);
+  }
+}
+
+function advanceScene() {
+  state.sceneIndex++;
+  const data = circleGameData[state.currentCircle];
+  if (state.sceneIndex >= data.scenes.length) {
+    state.phase = 'victory';
+  }
+  renderCurrentScene();
+}
+
+// ══════════════════════════════════════════════════════════
+//  DIALOGUE / TYPING
+// ══════════════════════════════════════════════════════════
+function showDialogue(text, cssClass, onComplete) {
+  const box = document.getElementById('dialogue-box');
+  const textEl = document.getElementById('dialogue-text');
+  const hint = document.getElementById('click-hint');
+  hint.style.display = 'none';
+
+  textEl.className = cssClass || '';
+  textEl.textContent = '';
+  state.typing = true;
+
+  let i = 0;
+  const speed = 22;
+
+  function type() {
+    if (!state.typing) {
+      textEl.textContent = text;
+      hint.style.display = 'block';
+      if (onComplete) onComplete();
+      return;
+    }
+    if (i < text.length) {
+      textEl.textContent += text[i];
+      i++;
+      setTimeout(type, speed);
+    } else {
+      state.typing = false;
+      hint.style.display = 'block';
+      if (onComplete) onComplete();
+    }
+  }
+
+  // Click to skip typing
+  const skipHandler = () => {
+    if (state.typing) {
+      state.typing = false;
+    }
+  };
+  box.addEventListener('click', skipHandler, { once: true });
+  type();
+}
+
+function hideDialogueHint() {
+  document.getElementById('click-hint').style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+//  CHARACTERS
+// ══════════════════════════════════════════════════════════
+function showCharacter(char) {
+  const display = document.getElementById('character-display');
+  document.getElementById('char-avatar').textContent = char.avatar;
+  document.getElementById('char-name').textContent = char.name;
+  document.getElementById('char-role').textContent = char.role || '';
+  display.classList.add('visible');
+}
+function hideCharacter() {
+  document.getElementById('character-display').classList.remove('visible');
+}
+
+// ══════════════════════════════════════════════════════════
+//  CHOICES
+// ══════════════════════════════════════════════════════════
+function renderChoices(choices) {
+  const area = document.getElementById('choices-area');
+  area.innerHTML = '';
+
+  choices.forEach((choice, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    const marker = String.fromCharCode(65 + idx); // A, B, C...
+    btn.innerHTML = `<span class="choice-marker">${marker}.</span> ${choice.text}`;
+    btn.addEventListener('click', () => handleChoice(choice));
+    area.appendChild(btn);
+  });
+}
+
+function handleChoice(choice) {
+  const area = document.getElementById('choices-area');
+  area.innerHTML = '';
+
+  // Show the NPC response
+  showDialogue(resolveText(choice.response), 'npc-text', () => {
+    showContinueButton();
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  TEXT INPUT
+// ══════════════════════════════════════════════════════════
+function renderInput(scene) {
+  const area = document.getElementById('choices-area');
+  area.innerHTML = '';
+
+  const container = document.createElement('div');
+  container.className = 'input-container';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'input-field';
+  input.placeholder = scene.placeholder || 'Type here...';
+  input.maxLength = 40;
+  input.autocomplete = 'off';
+
+  const btn = document.createElement('button');
+  btn.className = 'input-submit';
+  btn.textContent = 'Answer';
+  btn.disabled = true;
+
+  input.addEventListener('input', () => {
+    btn.disabled = input.value.trim().length === 0;
+  });
+
+  function submit() {
+    const val = input.value.trim();
+    if (!val) return;
+    state.playerData[scene.stateKey] = val;
+    area.innerHTML = '';
+    // Show the NPC reaction using the player's answer
+    showDialogue(resolveText(scene.response), 'npc-text', () => {
+      showContinueButton();
+    });
+  }
+
+  btn.addEventListener('click', submit);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+  });
+
+  container.appendChild(input);
+  container.appendChild(btn);
+  area.appendChild(container);
+
+  // Show the prompt in the dialogue box
+  const textEl = document.getElementById('dialogue-text');
+  textEl.className = 'npc-text';
+  textEl.textContent = resolveText(scene.prompt);
+  document.getElementById('click-hint').style.display = 'none';
+
+  // Focus the input
+  setTimeout(() => input.focus(), 100);
+}
+
+function showContinueButton() {
+  const area = document.getElementById('choices-area');
+  // Remove existing continue buttons
+  area.querySelectorAll('.continue-btn').forEach(b => b.remove());
+
+  const btn = document.createElement('button');
+  btn.className = 'continue-btn';
+  btn.textContent = 'Continue \u2192';
+  btn.addEventListener('click', () => {
+    advanceScene();
+  });
+  area.appendChild(btn);
+}
+
+// ══════════════════════════════════════════════════════════
+//  CHALLENGE SYSTEM
+// ══════════════════════════════════════════════════════════
+function renderChallenge(challenge) {
+  const challengeArea = document.getElementById('challenge-area');
+  const choicesArea = document.getElementById('choices-area');
+  choicesArea.innerHTML = '';
+  challengeArea.style.display = 'block';
+
+  hideCharacter();
+
+  if (challenge.type === 'doors') {
+    renderDoorsChallenge(challenge);
+  }
+}
+
+function renderDoorsChallenge(ch) {
+  const area = document.getElementById('challenge-area');
+  const dialogueBox = document.getElementById('dialogue-box');
+  const textEl = document.getElementById('dialogue-text');
+  const hint = document.getElementById('click-hint');
+  hint.style.display = 'none';
+
+  const cState = state.challengeState;
+
+  if (!cState.phase) {
+    cState.phase = 'choose';
+    cState.attempts = 0;
+  }
+
+  if (cState.phase === 'choose') {
+    // Show intro in dialogue
+    textEl.className = 'narrator-text';
+    textEl.textContent = resolveText(ch.intro);
+    hint.style.display = 'none';
+
+    area.innerHTML = `
+      <div class="challenge-title">The Trial of Commitment</div>
+      ${cState.attempts > 0 ? '<div class="challenge-feedback fail visible">' + resolveText(ch.retreatResponse) + '</div>' : ''}
+      <div class="doors-container">
+        ${ch.doors.map((d, i) => `
+          <button class="door-btn" data-door="${i}">
+            <div style="font-weight:700;margin-bottom:0.4rem;">${d.label}</div>
+            <div style="font-size:0.7rem;color:var(--text-dim);font-style:italic;">${d.sublabel}</div>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    area.querySelectorAll('.door-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cState.chosenDoor = parseInt(btn.dataset.door);
+        cState.phase = 'confirm';
+        renderDoorsChallenge(ch);
+      });
+    });
+  }
+  else if (cState.phase === 'confirm') {
+    const doorName = ch.doors[cState.chosenDoor].label;
+    textEl.className = 'narrator-text';
+    textEl.textContent = `You reach for the door marked "${doorName}."`;
+    hint.style.display = 'none';
+
+    area.innerHTML = `
+      <div class="challenge-title">The Trial of Commitment</div>
+      <div class="challenge-prompt">${resolveText(ch.confirmPrompt)}</div>
+    `;
+
+    const choicesArea = document.getElementById('choices-area');
+    choicesArea.innerHTML = '';
+
+    const commitBtn = document.createElement('button');
+    commitBtn.className = 'choice-btn';
+    commitBtn.innerHTML = `<span class="choice-marker">A.</span> ${ch.commitText}`;
+    commitBtn.addEventListener('click', () => {
+      cState.phase = 'success';
+      renderDoorsChallenge(ch);
+    });
+    choicesArea.appendChild(commitBtn);
+
+    const retreatBtn = document.createElement('button');
+    retreatBtn.className = 'choice-btn';
+    retreatBtn.innerHTML = `<span class="choice-marker">B.</span> ${ch.retreatText}`;
+    retreatBtn.addEventListener('click', () => {
+      cState.phase = 'choose';
+      cState.attempts++;
+      renderDoorsChallenge(ch);
+    });
+    choicesArea.appendChild(retreatBtn);
+  }
+  else if (cState.phase === 'success') {
+    textEl.className = 'narrator-text';
+    textEl.textContent = '';
+    hint.style.display = 'none';
+
+    area.innerHTML = `
+      <div class="challenge-feedback success visible">${resolveText(ch.successResponse)}</div>
+    `;
+
+    const choicesArea = document.getElementById('choices-area');
+    choicesArea.innerHTML = '';
+
+    const btn = document.createElement('button');
+    btn.className = 'continue-btn';
+    btn.textContent = 'Step through \u2192';
+    btn.addEventListener('click', () => {
+      state.phase = 'victory';
+      area.style.display = 'none';
+      renderCurrentScene();
+    });
+    choicesArea.appendChild(btn);
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  VICTORY
+// ══════════════════════════════════════════════════════════
+function renderVictory(text) {
+  hideCharacter();
+  const dialogueBox = document.getElementById('dialogue-box');
+  const textEl = document.getElementById('dialogue-text');
+  const hint = document.getElementById('click-hint');
+  textEl.textContent = '';
+  hint.style.display = 'none';
+
+  const choicesArea = document.getElementById('choices-area');
+  const challengeArea = document.getElementById('challenge-area');
+  challengeArea.style.display = 'none';
+
+  choicesArea.innerHTML = `
+    <div class="victory-box">
+      <div class="victory-title">Circle Conquered</div>
+      <div class="victory-text">${resolveText(text)}</div>
+      <button class="victory-btn" id="victory-return-btn">Return to the Map</button>
+    </div>
+  `;
+
+  document.getElementById('victory-return-btn').addEventListener('click', () => {
+    state.completed.add(state.currentCircle);
+    saveState();
+    state.currentCircle = null;
+    showScreen('map-screen');
+    buildMap();
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  KEYBOARD NAV
+// ══════════════════════════════════════════════════════════
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.currentCircle) {
+    showScreen('map-screen');
+    buildMap();
+  }
+});
+
+// ══════════════════════════════════════════════════════════
+//  PARTICLES
+// ══════════════════════════════════════════════════════════
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let embers = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function createEmber() {
+  return {
+    x: Math.random() * canvas.width,
+    y: canvas.height + 10,
+    size: Math.random() * 3 + 1,
+    speedY: -(Math.random() * 1.5 + 0.3),
+    speedX: (Math.random() - 0.5) * 0.5,
+    opacity: Math.random() * 0.6 + 0.2,
+    hue: Math.random() > 0.85 ? 200 : Math.random() * 40 + 10
+  };
+}
+for (let i = 0; i < 60; i++) {
+  const e = createEmber();
+  e.y = Math.random() * canvas.height;
+  embers.push(e);
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  embers.forEach((e, i) => {
+    e.y += e.speedY;
+    e.x += e.speedX + Math.sin(e.y * 0.01) * 0.3;
+    e.opacity -= 0.001;
+    if (e.y < -10 || e.opacity <= 0) { embers[i] = createEmber(); return; }
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+    ctx.fillStyle = e.hue > 100
+      ? `hsla(${e.hue}, 60%, 60%, ${e.opacity})`
+      : `hsla(${e.hue}, 100%, 55%, ${e.opacity})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+loadState();
+buildMap();
+</script>
+</body>
+</html>
