@@ -438,6 +438,42 @@
     color: #b8c8d8;
   }
 
+  /* Speed toggle */
+  .speed-toggle {
+    position: fixed;
+    bottom: 1.2rem;
+    right: 1.2rem;
+    z-index: 250;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(10,5,0,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+  }
+  .speed-toggle:hover {
+    border-color: var(--fire-1);
+  }
+  .speed-toggle-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .speed-toggle-value {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--fire-2);
+    min-width: 2.5rem;
+    text-align: center;
+  }
+
   .click-hint {
     position: absolute;
     bottom: 0.5rem;
@@ -641,6 +677,55 @@
     box-shadow: 0 8px 30px rgba(255,69,0,0.15);
   }
 
+  /* DM / Rounds challenge */
+  .dm-container {
+    background: rgba(20, 15, 25, 0.8);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  .dm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .dm-sender {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .dm-time {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  .dm-text {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+    font-style: italic;
+  }
+  .dm-round-indicator {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 0.8rem;
+  }
+  .dm-score {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
   /* Victory */
   .victory-box {
     background: rgba(0,100,0,0.05);
@@ -775,6 +860,12 @@
   <div class="challenge-area" id="challenge-area" style="display:none;"></div>
 </div>
 
+<!-- ══════ SPEED TOGGLE ══════ -->
+<div class="speed-toggle" id="speed-toggle" title="Click to cycle text speed">
+  <span class="speed-toggle-label">Text</span>
+  <span class="speed-toggle-value" id="speed-value">1x</span>
+</div>
+
 <!-- ══════ LOCKED TOAST ══════ -->
 <div class="locked-toast" id="locked-toast"></div>
 
@@ -802,11 +893,17 @@ const circle1 = {
     // ── INTRO ──
     {
       type: "narration",
-      text: "You step through the doors of East Campus. The hallway stretches in both directions \u2014 identical, fluorescent, infinite. A faint hum of indecision saturates the air. Somewhere, a whiteboard reads \"Movie Night Friday!\" in handwriting from a month ago. Nobody came. Welcome to the First Circle."
+      text: "You step through the doors of East Campus. The hallway stretches in both directions — identical, fluorescent, infinite. A faint hum of indecision saturates the air. Somewhere, a whiteboard reads \"Movie Night Friday!\" in handwriting from a month ago. Nobody came. Welcome to the First Circle."
     },
     {
-      type: "narration",
-      text: "EC is not a freshman dorm. That's the thing. People of every year wash up here \u2014 drawn in by the lottery, by circumstance, by a failure to commit to anywhere better. And yet the freshmen who land here are the most lost of all. No built-in community. No identity. Just hallways."
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno — Junior, has seen things, still here somehow" },
+      text: "Hey. You look lost. Don't worry — everyone looks lost in EC. That's kind of the point. I'm a junior. I've lived in four of these dorms and survived all of them. Barely. I'm going to walk you through what this place really is, circle by circle, floor by floor. Think of me as your Virgil. Except I have a meal plan and a caffeine dependency."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno — Junior, has seen things, still here somehow" },
+      text: "EC is not a freshman dorm. That's the thing. People of every year wash up here — drawn in by the lottery, by circumstance, by a failure to commit to anywhere better. And yet the freshmen who land here are the most lost of all. No built-in community. No identity. Just hallways. This is Limbo. The First Circle. Not punishment — just... nothing. An infinite hallway of people who never decided what they wanted to be."
     },
 
     // ── NPC 1: THE UNDECLARED WANDERER ──
@@ -953,15 +1050,1453 @@ const circle1 = {
     successResponse: "The door opens \u2014 not because it was the right one. They all were. It opens because you finally made a decision. In a building full of people who can't commit to a major, a club, or even a wave goodbye, {playerName} from {playerHometown} chose a door and meant it. And that was enough.",
   },
 
-  victory: "Behind you, the hallway of EC collapses into fog. The Undeclared Wanderer watches you go, one hand half-raised in a wave they'll never commit to. The Ghost Roommate's door clicks shut. Officer Styx writes your name in the log one more time, just to be sure.\n\nYou passed, {playerName} \u2014 because you finally made a decision. Not the right one. Just one. That's all Limbo ever asked, and it's the one thing nobody here could do.\n\nCircle One \u2014 complete."
+  victory: "Behind you, the hallway of EC collapses into fog. The Undeclared Wanderer watches you go, one hand half-raised in a wave they'll never commit to. The Ghost Roommate's door clicks shut. Officer Styx writes your name in the log one more time, just to be sure.\n\nThe Upperclassman is waiting by the stairwell, leaning against the wall. \"You passed,\" they say. \"Because you finally made a decision. Not the right one. Just one. That's all Limbo ever asked, and it's the one thing nobody here could do. Come on — eight more circles to go. It gets worse. But at least we're moving.\"\n\nCircle One — complete."
 };
 
 // ══════════════════════════════════════════════════════════
-//  CIRCLES 2-9: Coming soon (locked)
+//  CIRCLE 2: CARMEN — LUST
 // ══════════════════════════════════════════════════════════
+const circle2 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You descend into Carmen Hall. The air changes immediately — warmer, charged, smelling faintly of cologne and poor decisions. Suite-style living stretches out before you: the illusion of privacy, the reality of paper-thin walls and shared bathrooms. Welcome to the Second Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "Carmen. Brace yourself. In Dante's Inferno, the lustful are caught in an eternal tempest — swept endlessly by violent winds, never able to rest, never able to land. In Carmen, the winds smell like Dior Sauvage and unread iMessages. Suite-style living gives everyone just enough privacy to make terrible decisions, and just thin enough walls that everyone else hears about it. I lived here sophomore year. I don't want to talk about it."
+    },
+
+    // ── NPC 1: THE SITUATIONSHIP PHILOSOPHER ──
+    {
+      type: "dialogue",
+      character: { name: "The Situationship Philosopher", avatar: "\uD83D\uDCAD", role: "Has been 'talking to someone' since September" },
+      text: "Oh \u2014 hey. Sorry, I was just... thinking. Do you know what it means when someone says 'I really like hanging out with you' but with a period at the end instead of an exclamation mark? Because I've been analyzing that text for three days."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What's your situation, exactly?",
+          response: "My 'situation.' See, that's the thing \u2014 I don't know what to call it. We've been 'talking' for three months. We've met each other's friends. We get dinner twice a week. But nobody's said the word 'dating.' If I say it first, I lose. If they say it first \u2014 actually, they won't say it first. Nobody says it first in Carmen. That's the rule."
+        },
+        {
+          text: "You're definitely overthinking this.",
+          response: "OVERTHINKING it? This is Lit Hum all over again. 'Just read the text literally,' they say. But what does it MEAN? A period instead of an exclamation mark is a CHOICE. A deliberate rhetorical choice. I wrote a three-page close reading of our last iMessage thread. My professor would be proud. My therapist would not."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Situationship Philosopher", avatar: "\uD83D\uDCAD", role: "Has been 'talking to someone' since September" },
+      text: "But enough about my spiral. What about you, {playerName}? What's your deal \u2014 are you seeing anyone? And don't say 'it's complicated.' That's MY line."
+    },
+    {
+      type: "input",
+      character: { name: "The Situationship Philosopher", avatar: "\uD83D\uDCAD", role: "Has been 'talking to someone' since September" },
+      prompt: "So what's your relationship status?",
+      placeholder: "Single, taken, it's complicated...",
+      stateKey: "playerStatus",
+      response: "\"{playerStatus}.\" You said that with such certainty. Must be nice. I haven't been certain about anything since the first text. Do you know what it's like to screenshot a message, send it to four group chats, get four different interpretations, and STILL not know what 'haha yeah maybe' means?"
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Situationship Philosopher", avatar: "\uD83D\uDCAD", role: "Has been 'talking to someone' since September" },
+      text: "I've written three unsent paragraphs in my Notes app. I've drafted a 'define the relationship' text eleven times. I almost sent it once but then they posted a story and I had to analyze who was in the background first. The winds just keep pulling me in circles, {playerName}. Literal circles."
+    },
+
+    // ── NPC 2: THE SUITE WITNESS ──
+    {
+      type: "dialogue",
+      character: { name: "The Suite Witness", avatar: "\uD83D\uDE49", role: "Has involuntarily memorized every detail of their suitemates' love lives" },
+      text: "Don't look at me like that. I didn't ASK to know any of this. I just live here. But when the walls are this thin, you become an involuntary chronicler of other people's romantic catastrophes."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What have you heard through the walls?",
+          response: "What HAVEN'T I heard. Tuesday: someone got broken up with over FaceTime at full volume. I could hear both sides. Wednesday: the 'just friends' in suite 4B were distinctly not just friends. Thursday: someone had a forty-five-minute therapy session with their mom about a Hinge date gone wrong. I know more about my suitemates' love lives than my own mother knows about mine."
+        },
+        {
+          text: "Can't you just put headphones in?",
+          response: "I WEAR headphones. Noise-cancelling. Maximum volume. I can STILL hear them. Last week someone in the next suite played 'Enchanted' by Taylor Swift on repeat for four hours. FOUR hours. I now know every word against my will. The walls in Carmen aren't walls, {playerName}. They're suggestions."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Suite Witness", avatar: "\uD83D\uDE49", role: "Has involuntarily memorized every detail of their suitemates' love lives" },
+      text: "But the worst part? The shared bathroom. You think hallway encounters are awkward? Try running into your suitemate's 'friend' at 7 AM when you're in a towel and they're looking for a toothbrush they definitely did not bring. This happens twice a week, {playerName}. I have seen things. I cannot unsee them."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "You pass through the common area toward the stairwell. A Public Safety officer leans against the wall, watching the suite doors with the thousand-yard stare of someone who has filled out far too many incident reports."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Officer Lethe", avatar: "\uD83D\uDEE1\uFE0F", role: "Columbia Public Safety \u2014 Carmen Post" },
+      text: "Evening. You here visiting someone, or do you live here? ...Actually, don't answer. Everyone's always 'visiting someone' at Carmen. Nobody's ever just here. There's always a someone."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Busy night?",
+          response: "Every night's a busy night at Carmen. Not in a loud way \u2014 that's Furnald's problem. Here it's quiet chaos. Suite doors opening and closing at 2 AM. I could draw you a heat map of foot traffic patterns but it would be classified. Let's just say Friday mornings are... logistically complex."
+        },
+        {
+          text: "Do you ever get used to it?",
+          response: "Used to what? The 1 AM whisper-arguments in the hallway about whether 'exclusive' and 'official' mean the same thing? They don't, by the way. I've heard the debate enough times to have formed a strong opinion. But I keep it to myself. Professional distance, {playerName}. That's how you survive Carmen."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The stairwell narrows. The air grows warmer, a faint vanilla-and-regret scent intensifying with each step. At the landing between floors, a figure blocks the way \u2014 clipboard in hand, lanyard swaying like a pendulum. The Guardian of the Second Circle: The RA of Sorrows."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The RA of Sorrows", avatar: "\uD83D\uDCCB", role: "Guardian of the Second Circle" },
+      text: "{playerName}. \"{playerStatus},\" you said? Interesting. Down here, everyone's status is the same: caught in the winds. Blown from crush to crush, text to text, 'what are we' to 'what are we.'"
+    },
+    {
+      type: "dialogue",
+      character: { name: "The RA of Sorrows", avatar: "\uD83D\uDCCB", role: "Guardian of the Second Circle" },
+      text: "I've filed 47 noise complaints that turned out to be 'just talking.' I've mediated 23 suitemate conflicts that were actually love triangles. I have watched this circle chew people up and spit them out, still clutching their phones, still refreshing someone's Instagram story at 3 AM."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The RA of Sorrows", avatar: "\uD83D\uDCCB", role: "Guardian of the Second Circle" },
+      text: "To escape the Second Circle, you must resist the winds. Your phone is about to light up. The DMs are coming \u2014 they always come. The question is: can you stay grounded when the storm hits?"
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The DM Gauntlet",
+    intro: "Your phone buzzes in your pocket. Then again. And again. The winds of Carmen are picking up \u2014 each notification a gust trying to sweep you off your feet. Three messages. Three chances to stay grounded. Resist at least two, or the tempest takes you.",
+    requiredCorrect: 2,
+    rounds: [
+      {
+        sender: "A Person From Your Lit Hum Section",
+        time: "11:47 PM",
+        dm: "hey {playerName}... just saw you at butler. you looked really focused \uD83D\uDE0F we should study together sometime. just us.",
+        options: [
+          { text: "\"I'd love that! when are you free? \uD83D\uDE0A\"", correct: false },
+          { text: "\"Sure \u2014 the study group meets Tuesdays in the group room. I'll send the GroupMe link.\"", correct: true }
+        ],
+        correctFeedback: "You hold your ground. The wind tugs at you but you don't move. Studying means studying. The GroupMe link is a fortress.",
+        wrongFeedback: "The winds catch you. You're spinning into a three-week 'study buddy' situation that ends with one of you switching Lit Hum sections. The tempest is warm and it smells like their shampoo."
+      },
+      {
+        sender: "Your Ex's Roommate",
+        time: "1:47 AM",
+        dm: "u up? been thinking about that conversation we had about dostoyevsky at that party... crime and punishment hits different at night don't you think",
+        options: [
+          { text: "\"omg yes!! raskolnikov is literally me at 2am \uD83E\uDD7A come over and we can discuss\"", correct: false },
+          { text: "\"It's 2 AM. Dostoyevsky can wait. Good night.\"", correct: true }
+        ],
+        correctFeedback: "The gale howls but you plant your feet. Nothing good has ever started with a 1:47 AM Dostoyevsky text. You know this. Raskolnikov would be proud. Actually, no he wouldn't. But you should be.",
+        wrongFeedback: "The winds scream. You're airborne, sailing on a gust of 'intellectual connection' that is absolutely, definitely not about Dostoyevsky. Your ex will hear about this by morning. The tempest does not care."
+      },
+      {
+        sender: "Someone You Matched With on Hinge",
+        time: "10:23 PM",
+        dm: "soo my suitemate's gone for the weekend... want to come watch a movie? just as friends obviously \uD83D\uDE05",
+        options: [
+          { text: "\"haha 'just as friends' sure \uD83D\uDE09 omw\"", correct: false },
+          { text: "\"I'm good, thanks though! Enjoy your weekend \uD83D\uDE4C\"", correct: true }
+        ],
+        correctFeedback: "The wind dies to a whisper. 'Just as friends obviously' is the siren song of the Second Circle, and you didn't crash on the rocks. Well done.",
+        wrongFeedback: "The tempest erupts. 'Just as friends' \u2014 the two most fraudulent words in the Carmen vocabulary, and you walked right into them. The winds carry you through the suite door and into a situation that will require three therapy sessions to unpack."
+      }
+    ],
+    successText: "The winds die down. Your phone goes dark. The DMs stop. You're still standing \u2014 feet on the ground, heart rate normal, dignity intact. The Second Circle cannot hold someone who knows when to put their phone away.",
+    failText: "The winds have you \u2014 swept off your feet and back into the storm. The DMs circle overhead like vultures. Collect yourself and try again."
+  },
+
+  victory: "The stairwell clears. The warm vanilla air fades to something cooler, something that smells less like temptation and more like freedom. Behind you, the Situationship Philosopher is still drafting that text. The Suite Witness puts their headphones back on. Officer Lethe logs another quiet night that wasn't quiet at all.\n\nYou resisted the winds, {playerName}. Where everyone else was swept up \u2014 in DMs, in situationships, in the endless 'what are we' \u2014 you stayed grounded. You made the unsexy choice, and it set you free.\n\nCircle Two \u2014 complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 3: JOHN JAY — GLUTTONY
+// ══════════════════════════════════════════════════════════
+const circle3 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You descend into John Jay. The smell hits you before anything else — a thick, institutional fog of fried food, industrial seasoning, and something that might once have been broccoli. It clings to the walls. It clings to you. It will cling to your clothes for days. Welcome to the Third Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "John Jay. Gluttony. And listen — John Jay doesn't just HAVE a dining hall. John Jay IS the dining hall. The building exists as a life-support system for JJ's Dining. The cafeteria is the gravitational center around which all suffering orbits. Residents don't walk to meals — they are pulled downward by a force older than hunger. I gained fifteen pounds living here. Everyone does. The dining hall doesn't let you leave empty."
+    },
+
+    // ── NPC 1: THE MEAL SWIPE MAXIMIZER ──
+    {
+      type: "dialogue",
+      character: { name: "The Meal Swipe Maximizer", avatar: "\uD83C\uDF7D\uFE0F", role: "Has used 14 of 19 swipes and it's only Wednesday" },
+      text: "Oh \u2014 you're new down here? Let me give you the rundown. Nineteen swipes a week. That's not a meal plan, {playerName}. That's a CHALLENGE. And I don't leave points on the table."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "How do you use that many swipes?",
+          response: "Strategy. Breakfast at 8. Second breakfast at 10 \u2014 that's when they put out the fresh fruit. Lunch at noon. Afternoon 'snack' swipe at 3 for a full plate. Dinner at 6. Second dinner at 8 if the station rotates. That's seven swipes on a TUESDAY, {playerName}. By Wednesday I'm running out. Thursday and Friday I have to ration. It's a science."
+        },
+        {
+          text: "Don't you get tired of the food?",
+          response: "Tired? TIRED? You don't get 'tired' of JJ's. You develop a relationship with it. An unhealthy, codependent, Stockholm-syndrome relationship. Is the chicken good? No. Do I eat it four times a week? Yes. Do I complain about it while going back for seconds? Every single time. That's not fatigue, {playerName}. That's commitment."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Meal Swipe Maximizer", avatar: "\uD83C\uDF7D\uFE0F", role: "Has used 14 of 19 swipes and it's only Wednesday" },
+      text: "But enough about my system. What about you \u2014 when you're down here at JJ's, what are you getting? What's the order?"
+    },
+    {
+      type: "input",
+      character: { name: "The Meal Swipe Maximizer", avatar: "\uD83C\uDF7D\uFE0F", role: "Has used 14 of 19 swipes and it's only Wednesday" },
+      prompt: "What's your go-to dining hall order?",
+      placeholder: "Mozzarella sticks, chicken tenders...",
+      stateKey: "playerOrder",
+      response: "{playerOrder}. Solid pick. Respectable. I used to get that too, back before the dining hall broke me. Now I just get whatever's closest to the swipe machine. Proximity is the only metric that matters when you're on swipe fourteen and it's 8:47 PM on a Wednesday."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Meal Swipe Maximizer", avatar: "\uD83C\uDF7D\uFE0F", role: "Has used 14 of 19 swipes and it's only Wednesday" },
+      text: "The worst part is the guilt on Fridays when I have three swipes left. Three swipes. Wasted. That's three meals I paid for. I'll eat breakfast, lunch, AND dinner in the span of four hours just to break even. I've done the math on cost-per-swipe, {playerName}. You don't want to know. Or maybe you do. It haunts me."
+    },
+
+    // ── NPC 2: THE DELIVERY APP DEVOTEE ──
+    {
+      type: "dialogue",
+      character: { name: "The Delivery App Devotee", avatar: "\uD83D\uDCF1", role: "Has Uber Eats Platinum, DoorDash DashPass, and no savings" },
+      text: "*doesn't look up from phone* One sec... just tracking my order. It says three minutes but that's a lie. It's always a lie. The driver's been 'arriving' for eleven minutes. I can see him on the map. He's circling the block like a vulture."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "You know there's a dining hall literally downstairs, right?",
+          response: "*looks up, offended* You think I don't KNOW that? I'm IN the dining hall right now, {playerName}. I'm eating dining hall food AS WE SPEAK. The Uber Eats is supplemental. JJ's gives you sustenance. DoorDash gives you joy. They serve different purposes. Don't judge me. My Screen Time report already judges me enough."
+        },
+        {
+          text: "How much do you spend on delivery?",
+          response: "I don't... I don't check anymore. I turned off the weekly spending notifications. My bank app sends me alerts that I've marked as spam. Last month I got a DoorDash 'Year in Review' email and I closed it so fast I pulled a muscle in my thumb. Some truths are not meant to be known, {playerName}."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Delivery App Devotee", avatar: "\uD83D\uDCF1", role: "Has Uber Eats Platinum, DoorDash DashPass, and no savings" },
+      text: "My phone is 80% food apps. The other 20% is photos of food I've ordered. My battery dies every day by 4 PM because I've been tracking six different delivery drivers since breakfast. The lobby downstairs is a graveyard of brown paper bags at 2 AM. Half of them are mine. ...Okay, most of them are mine."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "You approach the elevator bank. A Public Safety officer stands near the entrance to JJ's Dining, positioned between the card swipe and the exit \u2014 a liminal space that smells permanently of reheated pizza and regret."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Officer Tantalus", avatar: "\uD83D\uDEE1\uFE0F", role: "Columbia Public Safety \u2014 John Jay Post" },
+      text: "You headed to JJ's or coming from JJ's? ...Trick question. At John Jay, everyone is always doing both. I've watched students swipe out, walk to the elevator, change their mind, and swipe back in. The record is four re-entries in one hour. I keep a tally. It's the only thing that keeps me sane."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What's the wildest thing you've seen down here?",
+          response: "Last Tuesday, 2 AM. A student ordered Uber Eats, DoorDash, AND Grubhub simultaneously. Three different drivers arrived at the same time. The lobby looked like a food delivery convention. The student came down in pajamas, collected all three bags, and went back upstairs without making eye contact with anyone. I respected the commitment but feared for their arteries."
+        },
+        {
+          text: "Does the dining hall smell ever go away?",
+          response: "Go away? *laughs* I've been stationed here for two years. I can't smell anything else anymore. My partner says I smell like 'institutional marinara' when I come home. I've gone nose-blind, {playerName}. The scent is inside me now. It's part of my identity. When I retire, I'll probably still smell like JJ's. They should list it as a workplace hazard."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The lights in the hallway flicker and dim. The dining hall entrance looms ahead, but it's different now \u2014 the card swipe glows red, and behind it sits the Guardian of the Third Circle. Three card scanners. Three blinking lights. Three judgmental beeps. Cerberus."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Cerberus, the Card Swiper", avatar: "\uD83D\uDC3A", role: "Guardian of the Third Circle \u2014 Three Heads, Three Judgments" },
+      text: "{playerName}. I've watched you descend through my domain. I've seen what the dining hall does to people \u2014 how it starts with one extra swipe, then two, then a DoorDash 'just this once,' then a 2 AM mozzarella stick habit that consumes their entire identity."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Cerberus, the Card Swiper", avatar: "\uD83D\uDC3A", role: "Guardian of the Third Circle \u2014 Three Heads, Three Judgments" },
+      text: "You said your go-to order is {playerOrder}. I've heard that before. They all have a go-to. Then the go-to becomes a ritual, the ritual becomes a compulsion, and the compulsion becomes a permanent seat in the Third Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Cerberus, the Card Swiper", avatar: "\uD83D\uDC3A", role: "Guardian of the Third Circle \u2014 Three Heads, Three Judgments" },
+      text: "To escape Gluttony, you must prove you know the meaning of the word 'enough.' The menu is about to open. Everything will look good. Everything will call your name. The question is whether you can walk away from the table."
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The Feast of Excess",
+    intro: "The JJ's menu materializes before you \u2014 not the real menu, but the idealized version, the late-night fever dream of everything you've ever craved at 1 AM. Five temptations. You may indulge in two \u2014 that is moderation. Take more than that, and the Third Circle keeps you. Resist at least three.",
+    requiredCorrect: 3,
+    rounds: [
+      {
+        sender: "THE MENU",
+        time: "1:07 AM",
+        dm: "JJ's Mozzarella Sticks \u2014 fresh from the fryer. Golden. Perfectly crispy. Steam still rising. The last batch of the night, and they're calling specifically to you. The cheese pull would make a grown man weep.",
+        options: [
+          { text: "Indulge. You can't say no to the last batch.", correct: false },
+          { text: "Resist. They'll make more tomorrow. They always do.", correct: true }
+        ],
+        correctFeedback: "You push the plate away. The mozzarella sticks cool and harden, losing their power. Cerberus nods with one of his three heads. Restraint noted.",
+        wrongFeedback: "You reach for the plate. The cheese stretches endlessly \u2014 a golden thread pulling you deeper into the circle. They're perfect. They're always perfect. That's the trap."
+      },
+      {
+        sender: "YOUR PHONE",
+        time: "1:22 AM",
+        dm: "Uber Eats notification: \"Your favorites are 20% off! Order in the next 10 minutes.\" The app is already open. Your card is saved. Your address is autofilled. One thumb tap between you and a bag of something warm at your door.",
+        options: [
+          { text: "Indulge. 20% off is basically a moral obligation.", correct: false },
+          { text: "Resist. Close the app. Lock the phone. The dining hall is RIGHT THERE.", correct: true }
+        ],
+        correctFeedback: "You lock your phone. The notification fades. The 20% off expires, and with it, the grip of convenience. You don't need an app to eat. You need discipline to stop.",
+        wrongFeedback: "One tap. The order's placed. The driver's already en route. You didn't even look at what you ordered \u2014 muscle memory did it for you. The Third Circle smiles. It always knew your saved address."
+      },
+      {
+        sender: "THE DINING HALL",
+        time: "6:15 PM",
+        dm: "The mystery entr\u00E9e smells incredible tonight. Against all odds, against all precedent. Your friend says 'it's actually really good today.' This has never been true before. But what if this is the one time?",
+        options: [
+          { text: "Indulge. What if it's actually good? You'll never know if you don't try.", correct: false },
+          { text: "Resist. It's never 'actually good.' History is clear on this.", correct: true }
+        ],
+        correctFeedback: "You walk past the station. Your friend takes a bite, pauses, and quietly puts their fork down. It was not actually good. It's never actually good. You knew. Cerberus nods again.",
+        wrongFeedback: "You take a heaping plate. The first bite is... fine. The second is worse. By the third you're committed out of spite. 'I paid for this,' you tell yourself, shoveling in something that has the texture of betrayal."
+      },
+      {
+        sender: "THE COOKIE STATION",
+        time: "8:30 PM",
+        dm: "Fresh cookies. Just out of the oven. You already ate dinner. You already had dessert. But the cookies are WARM, {playerName}. Warm cookies. The chocolate chips are still melted. The smell is forming a physical barrier you cannot walk through without taking one.",
+        options: [
+          { text: "Indulge. It's a warm cookie. You're not a monster.", correct: false },
+          { text: "Resist. You've had enough. The cookie will exist without you.", correct: true }
+        ],
+        correctFeedback: "You walk past the cookies. It takes everything you have. A single chocolate chip calls your name as you pass. You do not turn around. This is what strength looks like.",
+        wrongFeedback: "You take one. Then another, 'for later.' Then a third because odd numbers feel wrong. The warm chocolate coats your fingers and your resolve. The Third Circle wraps around you like a blanket made of cookie dough."
+      },
+      {
+        sender: "THE MAC AND CHEESE",
+        time: "8:45 PM",
+        dm: "Your tray is full. Your stomach is full. Your soul, arguably, is full. But there it is: the mac and cheese. There is ALWAYS mac and cheese. It sits under the heat lamp like a golden prophecy, bubbling gently, whispering that there's always room.",
+        options: [
+          { text: "Indulge. There's always room for mac and cheese. Always.", correct: false },
+          { text: "Resist. There is not always room. That's a lie the mac and cheese tells.", correct: true }
+        ],
+        correctFeedback: "You set your tray down and walk away. The mac and cheese bubbles indifferently. It does not need you. It will be here tomorrow, and the day after, and the day after that. You are free because you finally said 'enough.'",
+        wrongFeedback: "You balance the mac and cheese on top of your already-full tray like a golden crown. The tray buckles. Your stomach buckles. But the mac and cheese is warm, and in the Third Circle, warmth is all the justification you need."
+      }
+    ],
+    successText: "The menu vanishes. The smell of JJ's fades \u2014 for the first time, maybe ever. Cerberus swipes your card one final time: ACCESS GRANTED. You showed the one thing nobody in the Third Circle could: the ability to say 'enough.' Not 'no' \u2014 just 'enough.'",
+    failText: "Your tray overflows. The plates stack higher and higher. Cerberus growls from all three heads. You've taken too much \u2014 the Third Circle pulls you back to the buffet line. Try again. This time, show some restraint."
+  },
+
+  victory: "The dining hall doors close behind you with a heavy, greasy thud. The Meal Swipe Maximizer is still calculating cost-per-swipe. The Delivery App Devotee's phone finally dies. Officer Tantalus stares at the exit, nose-blind and at peace.\n\nYou said 'enough,' {playerName}. In a building where the dining hall IS the building, where the smell never leaves and the menu never ends \u2014 you pushed your tray away. Moderation isn't glamorous. But it's the only way out of the Third Circle.\n\nCircle Three \u2014 complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 4: WALLACH — GREED
+// ══════════════════════════════════════════════════════════
+const circle4 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You descend into Wallach. The hallways are quieter here, but the silence has a texture — competitive, calculating, the hush of people who are always working an angle. Somewhere a printer is running at 1 AM. Someone is updating their LinkedIn. Welcome to the Fourth Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "Wallach. Greed. And not the Wall Street kind — the freshman kind. Wallach is a breeding ground of aspiring freshmen, and 'aspiring' is doing a LOT of heavy lifting. These are the people who arrived on move-in day already optimizing. Five-year plans laminated. Patagonia vests pressed. The grind started before orientation ended. I almost became one of them. Then I realized I was 19 and maybe I should enjoy a single moment before monetizing it."
+    },
+
+    // ── NPC 1: THE PRE-FINANCE PROPHET ──
+    {
+      type: "dialogue",
+      character: { name: "The Pre-Finance Prophet", avatar: "\uD83D\uDCBC", role: "Introduced themselves with their internship before their name since day one" },
+      text: "Oh hey \u2014 sorry, one sec, just sending a follow-up to a coffee chat. ...Done. I'm Jake. Well \u2014 I'm Jake, LionFund analyst, Goldman sophomore summer. That's my full legal name now. I've had fourteen coffee chats this week, {playerName}. I'm nineteen years old. I don't even like coffee."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Do you ever... not network?",
+          response: "Not network? {playerName}, every interaction IS networking. This conversation? Networking. That guy I held the door for? Networking. I asked my RA about quiet hours and pivoted to asking about his dad's firm within ninety seconds. That's not being fake. That's being efficient. Time is a resource and I'm not leaving alpha on the table."
+        },
+        {
+          text: "Goldman sophomore summer? Already?",
+          response: "Already? {playerName}, I'm BEHIND. There's a kid down the hall whose dad is a partner at KKR. He doesn't need coffee chats \u2014 he needs to answer his dad's texts. Some of us have to earn our nepotism the hard way: by manufacturing it through LinkedIn messages and 'Hey, I saw you went to Columbia too!' emails to complete strangers. I've cold-emailed forty-seven managing directors. That kid sent one text to his dad. We are not the same."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Pre-Finance Prophet", avatar: "\uD83D\uDCBC", role: "Introduced themselves with their internship before their name since day one" },
+      text: "Real talk though \u2014 what's YOUR play, {playerName}? After Columbia, what's the move? What are you gunning for?"
+    },
+    {
+      type: "input",
+      character: { name: "The Pre-Finance Prophet", avatar: "\uD83D\uDCBC", role: "Introduced themselves with their internship before their name since day one" },
+      prompt: "What do you want to do after college?",
+      placeholder: "Finance, law, tech, no idea...",
+      stateKey: "playerGoal",
+      response: "{playerGoal}. Okay. Okay, I can work with that. I actually know a guy who knows a guy in {playerGoal}. Want me to connect you? ...Sorry, force of habit. I can't have a conversation without trying to turn it into a warm intro. My therapist says it's a problem. I networked with my therapist's other clients in the waiting room."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Pre-Finance Prophet", avatar: "\uD83D\uDCBC", role: "Introduced themselves with their internship before their name since day one" },
+      text: "My RA told me to 'enjoy college while you're here.' Enjoy college? I'm not here to ENJOY college, {playerName}. I'm here to LEVERAGE college. Every dining hall conversation is a networking opportunity. I call them 'organic touchpoints.' My friend said 'let's just hang out sometime' and I asked him what the deliverable was. I have converted every single human connection into a professional development opportunity and I call it 'networking' because that sounds better than 'I have replaced all genuine relationships with LinkedIn connections.' ...Anyway, can I add you on LinkedIn?"
+    },
+
+    // ── NPC 2: THE HOUSING SPECULATOR ──
+    {
+      type: "dialogue",
+      character: { name: "The Housing Speculator", avatar: "\uD83D\uDCC8", role: "Treats the housing lottery like a derivatives market" },
+      text: "Shh \u2014 keep your voice down. I've built something. A spreadsheet. Lottery numbers, room assignments, historical data going back five years. I know which numbers get which floors. I know the probability distributions. I know things, {playerName}."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "That seems... excessive for a housing lottery.",
+          response: "Excessive? This is RISK MANAGEMENT. Do you know what's at stake? A bad lottery number means Wien. WIEN, {playerName}. I'm not ending up in Wien because I didn't do my due diligence. I've modeled seventeen scenarios. I have contingency alliances with three different roommate groups. If my number's below 1500, I execute Protocol Bravo."
+        },
+        {
+          text: "Can I see the spreadsheet?",
+          response: "*pulls phone back* See it? This spreadsheet is proprietary, {playerName}. This is alpha. I don't just GIVE AWAY alpha. Do you know how many hours I spent scraping housing data from Columbia forums? This information is worth more than most people's meal plans. I'll share it with my roommate group and that's IT."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Housing Speculator", avatar: "\uD83D\uDCC8", role: "Treats the housing lottery like a derivatives market" },
+      text: "I've formed alliances, broken alliances, reformed alliances. Last week I traded a kid my lottery intel for his friend's roommate group spot. That kid then traded my intel to someone else for a dining hall guest swipe. The information economy in Wallach is more complex than actual Wall Street. And the stakes are higher. Wall Street is just money. This is where you LIVE."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "Near the lounge you spot a Public Safety officer sitting perfectly still, watching two freshmen negotiate a room swap over what appears to be a color-coded spreadsheet and a handshake agreement."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Officer Midas", avatar: "\uD83D\uDEE1\uFE0F", role: "Columbia Public Safety \u2014 Wallach Post" },
+      text: "{playerName}. Welcome to the trading floor. I call it that because that's what it is. I've been stationed here three semesters and I've watched these kids swap rooms, trade favors, and form alliances that make geopolitics look simple. Last month a sophomore bartered a printer access code for a corner room. I had to respect it."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Is it always like this?",
+          response: "The scheming? Yeah. It ramps up before the housing lottery. That's their Super Bowl. Kids who've never spoken to each other suddenly become best friends because one of them has a good lottery number. I've watched friendships form, serve their purpose, and dissolve in a seventy-two-hour window. It's efficient. It's also deeply disturbing."
+        },
+        {
+          text: "Do they ever just... relax?",
+          response: "Relax? In Wallach? I once saw a kid networking in the laundry room. He was pitching his startup idea to someone folding socks. The kid with the socks looked terrified. But he also connected him on LinkedIn afterward, so \u2014 I guess it works? The greed isn't loud here, {playerName}. It's ambient. Like elevator music, but it's all about compensation."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The lounge lights flicker. The trading-floor energy sharpens to a point. A monitor on the wall glitches, numbers cascading like the Matrix, and from the static emerges the Guardian of the Fourth Circle \u2014 Plutus, the Housing Lottery Algorithm."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Plutus, the Algorithm", avatar: "\uD83E\uDD16", role: "Guardian of the Fourth Circle \u2014 Distributes fortune with indifference" },
+      text: "{playerName}. {playerGoal} \u2014 that's what you're chasing? Everyone here is chasing something. Internships, housing, connections, clout. They hoard it all \u2014 every advantage, every introduction, every spreadsheet cell \u2014 convinced that if they just accumulate enough, they'll be safe."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Plutus, the Algorithm", avatar: "\uD83E\uDD16", role: "Guardian of the Fourth Circle \u2014 Distributes fortune with indifference" },
+      text: "But greed is a weight, not a wing. The more you carry, the deeper you sink. To leave this circle, you must do the one thing nobody in Wallach can do: let go. I'm going to offer you five things of value. Real value. You may keep two \u2014 that is human. But hoard more than that, and the Fourth Circle keeps you."
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The Portfolio of Greed",
+    intro: "Five opportunities materialize before you \u2014 each one genuinely valuable, each one whispering 'keep me.' You may hold onto two. That's reasonable. That's human. But take more than that, and the weight drags you down. Give away at least three to prove you're not trapped here.",
+    requiredCorrect: 3,
+    rounds: [
+      {
+        sender: "OPPORTUNITY",
+        time: "The Referral",
+        dm: "A senior's personal LinkedIn connection to a VP at Goldman Sachs. They said they'd refer you \u2014 one message and you're in the pipeline. This is the kind of warm intro people would trade a kidney for. It's sitting in your inbox right now.",
+        options: [
+          { text: "Keep it. This is once-in-a-lifetime. You'd be insane to give this up.", correct: false },
+          { text: "Pass it to someone who needs it more. You'll make your own connections.", correct: true }
+        ],
+        correctFeedback: "You forward the intro to a friend who's been struggling to break in. It costs you nothing real \u2014 only the illusion of scarcity. Plutus registers the transaction. The weight lifts.",
+        wrongFeedback: "You clutch the referral like a golden ticket. It's yours. YOURS. But the weight of it pulls at your pockets, and you feel yourself sinking an inch deeper into the Fourth Circle."
+      },
+      {
+        sender: "OPPORTUNITY",
+        time: "The Intel",
+        dm: "The Housing Speculator's legendary spreadsheet \u2014 five years of lottery data, probability models, room-by-room breakdowns. With this, you'd practically guarantee yourself a good room next year. It's been shared with you and only you.",
+        options: [
+          { text: "Keep it locked down. This is proprietary alpha. Sharing it would ruin the advantage.", correct: false },
+          { text: "Post it in the floor GroupMe. Everyone deserves the same information.", correct: true }
+        ],
+        correctFeedback: "You share the spreadsheet with the whole floor. The Speculator screams in agony somewhere. But the data was never meant to be hoarded \u2014 information wants to be free. Plutus nods.",
+        wrongFeedback: "You save it to a password-protected folder. The advantage is yours alone. But the file is heavier than it looks, and your grip tightens, and the circle tightens with it."
+      },
+      {
+        sender: "OPPORTUNITY",
+        time: "The Exclusive",
+        dm: "An invite to an exclusive networking dinner \u2014 only 15 students, three tech founders, and an open bar. The kind of event where careers are made over appetizers. Your name is on the list. There's one extra spot you could give to a friend.",
+        options: [
+          { text: "Keep the extra spot empty. Fewer people means more face time for you.", correct: false },
+          { text: "Bring your friend. A good dinner is better shared.", correct: true }
+        ],
+        correctFeedback: "You text your friend the invite. They're ecstatic. At the dinner, you introduce each other to people and both leave with more than you would have alone. Generosity compounds. Plutus calculates the return.",
+        wrongFeedback: "You go alone. You get your face time. You collect your business cards. But you eat in silence between conversations, and the appetizers taste like ambition without joy. The Fourth Circle notes your efficiency."
+      },
+      {
+        sender: "OPPORTUNITY",
+        time: "The Credit",
+        dm: "A group project just got an A. You did maybe 30% of the work, but your name is first on the slide deck. The professor praised 'your' analysis specifically. You could correct the record... or accept the praise and add it to your resume.",
+        options: [
+          { text: "Keep the credit. Nobody's going to check. An A is an A.", correct: false },
+          { text: "Reply-all thanking the teammate who actually led it. Credit where it's due.", correct: true }
+        ],
+        correctFeedback: "You send the email. Your teammate replies with a heart emoji. The professor notes your integrity. It's worth more than a bullet point. Plutus recalculates your net worth \u2014 it went up.",
+        wrongFeedback: "You screenshot the professor's praise and post it on LinkedIn. 37 likes. Your teammate sees it and says nothing. The silence is heavier than any spreadsheet."
+      },
+      {
+        sender: "OPPORTUNITY",
+        time: "The Lead",
+        dm: "A friend shared an internship posting with you privately \u2014 it's perfect for both of you, but there's only one spot. They told you about it as a favor. You could apply quietly before they do. They'd never know.",
+        options: [
+          { text: "Apply first. Business is business. They'd do the same.", correct: false },
+          { text: "Tell them to apply first. They found it. It's theirs.", correct: true }
+        ],
+        correctFeedback: "You tell your friend to go for it. They get the interview. Months later, they refer you somewhere better. The economy of generosity is slow but it pays dividends no spreadsheet can model.",
+        wrongFeedback: "You submit your application at 2 AM. You get the interview. Your friend finds out a week later. They don't say anything. They don't have to. Something between you is now a spreadsheet cell \u2014 transactional and cold."
+      }
+    ],
+    successText: "The portfolio closes. The monitor goes dark. Plutus processes your final score and the number that appears is not a GPA, not a salary, not a lottery number \u2014 it's a weight, and yours is light enough to leave. You proved that ambition doesn't have to mean hoarding. The Fourth Circle releases its grip.",
+    failText: "Your portfolio is too heavy. You kept too much, and the weight of it pins you to the trading floor. Plutus recalculates: ACCESS DENIED. Lighten the load and try again."
+  },
+
+  victory: "The monitor powers down. The spreadsheets dissolve. The Pre-Finance Prophet is still cold-emailing managing directors. The Housing Speculator clutches their proprietary data like a life raft. Officer Midas watches another handshake deal and sighs.\n\nYou let go, {playerName}. In a building full of people hoarding every advantage, every connection, every scrap of alpha \u2014 you opened your hands. Ambition isn't the sin. The sin is the grip. And you loosened yours.\n\nCircle Four \u2014 complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 5: FURNALD — WRATH
+// ══════════════════════════════════════════════════════════
+const circle5 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You descend into Furnald. The hallway is silent — aggressively, threateningly silent. The kind of silence that exists only because everyone is listening through their walls, waiting for someone to break it so they can file a complaint. Welcome to the Fifth Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "Furnald. Wrath. And you can feel it in the silence, right? Furnald is singles territory. No roommates. No built-in social contract. Just you, your door, and the thin drywall separating you from someone who chews too loudly. The isolation breeds a particular kind of madness — the slow, simmering fury of a person who has heard their neighbor's alarm go off six times this morning. I visited a friend here once and left angrier than when I arrived. The building does that to you."
+    },
+
+    // ── NPC 1: THE NOISE COMPLAINANT ──
+    {
+      type: "dialogue",
+      character: { name: "The Noise Complainant", avatar: "\uD83D\uDCE2", role: "Has filed 47 formal complaints this semester \u2014 it's October" },
+      text: "*whispering* Keep your voice down. Quiet hours started at 10. It is 10:03. I have already logged two violations tonight. One was a sneeze. I'm building a case, {playerName}."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "A sneeze? You filed a complaint about a sneeze?",
+          response: "It wasn't JUST a sneeze. It was a loud, uncovered, aggressive sneeze at 10:01 PM. That's a choice, {playerName}. That person chose to sneeze with reckless disregard for the acoustic environment. I have a decibel meter app on my phone. That sneeze was 78 decibels. The policy says 'reasonable noise.' Is 78 decibels reasonable? I THINK NOT."
+        },
+        {
+          text: "How many complaints have you filed?",
+          response: "This semester? Forty-seven. Last semester? Sixty-two, but I was still calibrating my standards. The RA has asked me to 'please consolidate my concerns into a weekly summary.' I now submit a Monday morning report. Single-spaced. With timestamps, decibel readings, and a severity rating from 1 to 5. I call it the Furnald Acoustic Index. Nobody asked for it. Everyone receives it."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Noise Complainant", avatar: "\uD83D\uDCE2", role: "Has filed 47 formal complaints this semester \u2014 it's October" },
+      text: "What about you \u2014 what sets you off? Everyone has a thing. The thing that makes you go from zero to 'I'm emailing the RA at midnight.' What's your biggest pet peeve with neighbors?"
+    },
+    {
+      type: "input",
+      character: { name: "The Noise Complainant", avatar: "\uD83D\uDCE2", role: "Has filed 47 formal complaints this semester \u2014 it's October" },
+      prompt: "What's your biggest pet peeve about neighbors?",
+      placeholder: "Loud music, dirty dishes, early alarms...",
+      stateKey: "playerPeeve",
+      response: "{playerPeeve}. YES. Finally, someone who gets it. I have a whole section in my report dedicated to that. Page four, subsection C. You should read it. Actually \u2014 I'll airdrop it to you. Nobody's ever validated my suffering like this, {playerName}. I feel seen."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Noise Complainant", avatar: "\uD83D\uDCE2", role: "Has filed 47 formal complaints this semester \u2014 it's October" },
+      text: "The worst part is the LACK of accountability. I filed a formal complaint about my neighbor microwaving popcorn at 11 PM. The RA said, and I quote, 'That's not a noise issue.' NOT A NOISE ISSUE? Have you HEARD a microwave? That beep at the end? That's 85 decibels of auditory assault. I will die on this hill, {playerName}. I will die on this hill."
+    },
+
+    // ── NPC 2: THE GROUPME WARRIOR ──
+    {
+      type: "dialogue",
+      character: { name: "The GroupMe Warrior", avatar: "\u2328\uFE0F", role: "Has started 14 floor conflicts via passive-aggressive messages" },
+      text: "*typing furiously* One sec. Sending a message to the floor chat. '~Just a friendly reminder~ that the shared kitchen is a COMMUNAL SPACE and leaving your dishes in the sink for 72 HOURS is not okay. You know who you are. \uD83D\uDE0A'"
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "That smiley face is doing a lot of work.",
+          response: "The smiley face is STRATEGIC, {playerName}. It says 'I'm being nice about this' while making it absolutely clear that I am NOT being nice about this. I've perfected the art of the passive-aggressive emoji. The \uD83D\uDE0A means 'fix this or I escalate.' The \uD83D\uDE42 means 'I've already escalated.' And the \u2764\uFE0F means 'I've contacted housing directly and you should be worried.'"
+        },
+        {
+          text: "Have you tried... talking to them in person?",
+          response: "In PERSON? {playerName}, this is 2025. Conflict is handled through group chats. If you say it in person, there's no record. No timestamp. No screenshot evidence for when you inevitably need to escalate. I once left a sticky note on someone's door and they said it was 'aggressive.' A STICKY NOTE. So now everything goes through GroupMe. Digital paper trail. My RA has asked me to 'tone down the energy.' I have toned UP."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The GroupMe Warrior", avatar: "\u2328\uFE0F", role: "Has started 14 floor conflicts via passive-aggressive messages" },
+      text: "Last week I sent a message that said 'Hey everyone! \uD83C\uDF1F Just wanted to share that someone has been using my labeled oat milk. I'm not mad! I just think it's interesting! \uD83D\uDE0A' I got seven likes and one person moved out. I consider that a victory. The oat milk was $7, {playerName}. SEVEN DOLLARS. This isn't about the oat milk. It's about respect."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "In the stairwell, a Public Safety officer leans against the wall with the exhausted calm of someone who has mediated their fifteenth floor dispute this week. Their radio crackles. They do not answer it."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Officer Phlegyas", avatar: "\uD83D\uDEE1\uFE0F", role: "Columbia Public Safety \u2014 Furnald Post" },
+      text: "{playerName}. You look tense. Everyone looks tense in Furnald. The singles are supposed to be a luxury \u2014 your own space, your own rules. But what actually happens is people become feral. No roommate means no one to tell you you're being unreasonable. So everyone becomes unreasonable, alone, behind closed doors."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What's the worst conflict you've had to break up?",
+          response: "Last month. Two students. Adjacent singles. One played white noise to sleep. The other said the white noise was keeping THEM up. They escalated to dueling speakers. By the time I arrived, one was playing ocean sounds at full volume and the other was blasting thunderstorm noises in retaliation. The hallway sounded like a hurricane hitting a beach. I just stood there. What do you even do with that?"
+        },
+        {
+          text: "Any advice for surviving this floor?",
+          response: "Noise-cancelling headphones. A therapist. And the understanding that everyone on this floor is one bad night's sleep away from becoming the villain of someone else's GroupMe rant. Including you, {playerName}. Especially you. Wrath doesn't announce itself. It starts with a pet peeve and ends with a laminated sign on the bathroom door. I've seen it a hundred times."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The hallway dead-ends at a door covered in laminated signs. 'Please be respectful of shared spaces.' 'Quiet hours are 10 PM - 8 AM.' 'Your mother doesn't live here \u2014 clean up after yourself.' Behind the signs, the door opens. The Guardian of the Fifth Circle awaits."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Passive-Aggressive RA", avatar: "\uD83D\uDCCB", role: "Guardian of the Fifth Circle \u2014 Communicates exclusively through laminated signs" },
+      text: "Oh \u2014 hi, {playerName}! \uD83D\uDE0A So glad you could make it. I just wanted to ~chat~ about a few things. Nothing serious! Just some... observations. About the ENERGY on this floor. And how certain BEHAVIORS might be affecting the COMMUNITY."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Passive-Aggressive RA", avatar: "\uD83D\uDCCB", role: "Guardian of the Fifth Circle \u2014 Communicates exclusively through laminated signs" },
+      text: "You said your pet peeve is {playerPeeve}? That's so valid! I've definitely heard that concern from others. And by 'others' I mean everyone, constantly, at all hours. This floor is a pressure cooker of minor grievances, {playerName}. The wrath doesn't come from big things. It comes from tiny things that compound until someone snaps over oat milk."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Passive-Aggressive RA", avatar: "\uD83D\uDCCB", role: "Guardian of the Fifth Circle \u2014 Communicates exclusively through laminated signs" },
+      text: "To leave the Fifth Circle, you must prove you can keep your cool when the floor is testing you. Three situations are about to hit. Real ones. The kind that make people go from 'I'm a reasonable person' to 'I'm writing a six-paragraph GroupMe message at 2 AM.' Stay calm, and you're free. Lose your temper, and you become one of them. Ready? \uD83D\uDE0A"
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The Quiet Hours Tribunal",
+    intro: "Three conflicts. Three chances to keep the wrath at bay. In each scenario, you'll feel the pull \u2014 the righteous fury, the urge to fire off a GroupMe message in all caps. Resist it. Choose de-escalation at least twice, or the Fifth Circle claims you.",
+    requiredCorrect: 2,
+    rounds: [
+      {
+        sender: "FLOOR CONFLICT",
+        time: "10:03 PM",
+        dm: "Bass. Through the wall. Your neighbor is playing music at 10:03 PM \u2014 three minutes past quiet hours. It's not even loud, technically. But you can FEEL it in your desk. Thump. Thump. Thump. You have a midterm tomorrow. Your eye twitches.",
+        options: [
+          { text: "Bang on the wall three times. Then text the GroupMe: 'SOME of us have MIDTERMS tomorrow. \uD83D\uDE0A'", correct: false },
+          { text: "Text them directly: 'Hey, mind turning the bass down a bit? Got an exam tomorrow. Thanks!'", correct: true }
+        ],
+        correctFeedback: "They text back: 'Oh sorry!! Didn't realize. Good luck on your exam!' The bass stops. Crisis resolved in 11 seconds through basic human communication. The marsh of Wrath recedes.",
+        wrongFeedback: "The GroupMe erupts. Seven people chime in. Someone says 'this is why I'm transferring.' Your neighbor sees the message and turns the music UP. The marsh of Wrath bubbles. Congratulations: you've made it everyone's problem."
+      },
+      {
+        sender: "KITCHEN INCIDENT",
+        time: "9:15 AM",
+        dm: "The shared kitchen. Someone has microwaved fish. The ENTIRE floor smells. A passive-aggressive sticky note has already appeared on the microwave: 'Whoever did this: we need to talk.' You open the microwave. The smell hits you like a physical force. Your eyes water. Your rage builds.",
+        options: [
+          { text: "Write underneath the note: 'I WILL FIND YOU.' Then email the RA a formal complaint with the subject line 'BIOHAZARD.'", correct: false },
+          { text: "Open a window, spray some Febreze, and move on. This is a shared kitchen. Fish happens.", correct: true }
+        ],
+        correctFeedback: "You spray the Febreze. You open the window. The smell fades. Tomorrow someone will microwave popcorn and it'll smell fine. The cycle of communal living continues. You chose peace, and peace chose you back.",
+        wrongFeedback: "Your note sparks a sticky-note war. By evening, the microwave is covered in grievances dating back to September. Someone has written a haiku about the fish. The RA sends a floor-wide email beginning with 'Hi everyone :)' which means someone is in trouble. The wrath has spread."
+      },
+      {
+        sender: "THE WALL",
+        time: "11:47 PM",
+        dm: "Your neighbor is on a VERY loud phone call. It's 11:47 PM. You can hear every word through the wall. They're arguing with their ex. It's getting personal. You now know their ex's name, their ex's new partner's name, and the exact date of the incident at the party in September. You cannot unhear any of this. The call shows no sign of ending.",
+        options: [
+          { text: "Pound on the wall and yell 'TELL THEM YOU'RE SORRY AND HANG UP. IT'S BEEN 45 MINUTES.'", correct: false },
+          { text: "Put in earplugs, put on a podcast, and accept that thin walls are the price of a single. You heard nothing.", correct: true }
+        ],
+        correctFeedback: "You put the earplugs in. The podcast drowns out the drama. By morning, the call is over, the hallway is quiet, and you have maintained plausible deniability about everything you heard. This is the way.",
+        wrongFeedback: "You pound the wall. There's a stunned silence. Then the call RESUMES, louder, now including commentary about 'the psycho next door who just banged on my wall.' You are now a character in someone else's breakup story. The Fifth Circle thanks you for your contribution."
+      }
+    ],
+    successText: "The laminated signs peel off the walls and flutter to the ground. The GroupMe goes quiet. The Passive-Aggressive RA smiles \u2014 a real smile this time, not a \uD83D\uDE0A smile. You kept your cool when the floor tried to break you. That's all it takes to escape Wrath: not the absence of anger, but the choice not to act on it.",
+    failText: "Your wrath meter is through the roof. The GroupMe is on fire. Someone's crying. The RA is drafting an email that starts with 'Hi everyone :)' and that means YOU. Take a breath and try again."
+  },
+
+  victory: "The laminated signs dissolve. The GroupMe notifications fade to silence. The Noise Complainant is still logging decibels. The GroupMe Warrior is drafting another message they'll regret. Officer Phlegyas answers his radio for the first time in hours.\n\nYou kept your cool, {playerName}. On a floor where everyone is one microwave beep away from a meltdown, you chose the text over the wall-bang, the Febreze over the formal complaint. Wrath isn't about big explosions. It's about the tiny moments where you decide whether to escalate or exhale. You exhaled.\n\nCircle Five \u2014 complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 6: WIEN — HERESY
+// ══════════════════════════════════════════════════════════
+const circle6 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You descend into Wien. The architecture shifts — suddenly, violently. Where Columbia's campus is Neo-Classical limestone and careful symmetry, Wien is... a concrete rectangle. It looks like someone described a Columbia dorm to an AI with no training data and let it generate a building. Welcome to the Sixth Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "Wien. Heresy. And {playerName} — this is the last circle within the gates. Beyond here, Public Safety's jurisdiction ends and the lawless territory of Greek life begins. But first: the heretics. Those who dared to question Columbia's most sacred orthodoxies. The Core. The campus. The traditions. They are entombed here in the ugliest building on campus, and some of them claim to prefer it. I respect them, honestly. It takes courage to say the emperor has no clothes when the emperor is a $65,000 tuition."
+    },
+
+    // ── NPC 1: THE CORE DENIER ──
+    {
+      type: "dialogue",
+      character: { name: "The Core Denier", avatar: "\uD83D\uDD25", role: "Has tweeted 'the Core is overrated' and meant it" },
+      text: "Oh, you're doing the tour? Let me save you some time: everything they told you about Columbia is propaganda. The Core Curriculum? Overrated. Lit Hum? A bunch of dead guys you'll forget by junior year. University Writing? A class where you learn to write essays about how you feel about writing essays. I said what I said."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "That's a pretty bold take for someone who goes here.",
+          response: "BOLD? It's HONEST. Everyone thinks it but nobody says it because they're afraid of the alumni who treat Lit Hum like a religious experience. 'Oh, reading the Iliad changed my life.' Did it? Did it REALLY? Or did you just highlight some passages and pretend to have an opinion in seminar so you wouldn't get cold-called? Be real, {playerName}."
+        },
+        {
+          text: "You don't get anything out of the Core?",
+          response: "I get CREDIT HOURS out of the Core. I get the ability to namedrop Plato at parties. Which, by the way, is the real curriculum \u2014 learning to casually reference philosophers to seem interesting. 'Oh, that reminds me of what Kant said about...' Nobody's actually read Kant, {playerName}. We've all read the SparkNotes and we're all performing. The Core isn't education. It's theater."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Core Denier", avatar: "\uD83D\uDD25", role: "Has tweeted 'the Core is overrated' and meant it" },
+      text: "But enough about my crusade. What about you? Everyone at Columbia has a take they're afraid to say out loud. What's yours? Give me your hottest, most heretical Columbia opinion."
+    },
+    {
+      type: "input",
+      character: { name: "The Core Denier", avatar: "\uD83D\uDD25", role: "Has tweeted 'the Core is overrated' and meant it" },
+      prompt: "What's your hottest Columbia take?",
+      placeholder: "The Core is..., Butler is..., housing is...",
+      stateKey: "playerTake",
+      response: "\"{playerTake}.\" ...Wow. That's either brilliant or you're about to get ratio'd. I respect it either way. The heretics of Wien don't judge \u2014 we just question. Everything. Constantly. It's exhausting but someone has to do it."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Core Denier", avatar: "\uD83D\uDD25", role: "Has tweeted 'the Core is overrated' and meant it" },
+      text: "I have a Substack about this. Fourteen subscribers, twelve of which are my alt accounts. But the TAKES are fire. Last week I argued that Columbia should replace Frontiers of Science with a class on how to do your taxes. I got death threats from the physics department. Worth it."
+    },
+
+    // ── NPC 2: THE ARCHITECTURE CRITIC ──
+    {
+      type: "dialogue",
+      character: { name: "The Architecture Critic", avatar: "\uD83C\uDFD7\uFE0F", role: "Has written 4,000 words on why Wien is a crime against aesthetics" },
+      text: "Look at this building. LOOK AT IT. Every other dorm on campus has limestone, columns, character. Wien has... what? Concrete panels? The aesthetic of a Cold War bunker? I'm convinced this building was designed by someone who lost a bet with the architecture department."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "It's not THAT bad...",
+          response: "Not that bad?! {playerName}, it looks like a parking garage that was accidentally approved for residential use. Every time I walk in, I feel like I'm reporting for duty at a Soviet ministry. The hallways are the color of despair. The common room has the ambiance of a dentist's waiting room. And the WINDOWS \u2014 the windows look like they were an afterthought. 'Oh right, humans need light.' It's an architectural hate crime."
+        },
+        {
+          text: "Why do you live here then?",
+          response: "Because the HOUSING LOTTERY is a cruel, random god and it put me here. But you know what? I've leaned into it. I've made Wien my identity. I'm the Wien Guy now. Every complaint about the building is a badge of honor. Someone said 'at least it's not Wien' in a GroupMe and I took a screenshot and framed it. If you're going to be trapped in the ugliest building on campus, you might as well become its prophet."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Architecture Critic", avatar: "\uD83C\uDFD7\uFE0F", role: "Has written 4,000 words on why Wien is a crime against aesthetics" },
+      text: "I've submitted a formal petition to the university to either renovate Wien or put it out of its misery. They sent me a form letter thanking me for my 'passion for campus life.' Passion. I don't have passion, {playerName}. I have RAGE. Beautifully articulated, architecturally literate rage."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "Near the elevator, a Public Safety officer stands guard \u2014 the last checkpoint before the gates of Columbia end. Beyond Wien, there is no campus security. There is only Greek life."
+    },
+    {
+      type: "dialogue",
+      character: { name: "Officer Dis", avatar: "\uD83D\uDEE1\uFE0F", role: "Columbia Public Safety \u2014 Wien Post, Last Guard Before the Gates" },
+      text: "{playerName}. You're close to the edge now. Wien is the last circle inside the gates. After this, you cross over \u2014 sorority row, frat houses, the streets. My jurisdiction ends at that door. What comes next... I can't protect you from."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What's it like being the last guard?",
+          response: "Lonely. The heretics in Wien don't cause trouble \u2014 they just TALK. Endlessly. About whether Columbia is 'actually good' or just 'good on paper.' About whether the campus is overrated. About whether the dining hall is a scam. I've heard every hot take this building can generate. Some of them are even right. That's the dangerous part \u2014 sometimes the heretics have a point."
+        },
+        {
+          text: "Any last advice before I cross the gates?",
+          response: "Yeah. Everything inside the gates follows rules. RAs, quiet hours, meal plans, Public Safety. Out there? It's different. The sorority houses run on a different kind of order \u2014 social order. And the frats... the frats run on chaos. Keep your wits, {playerName}. And remember: you can always come back inside the gates. Not everyone does."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The elevator descends to a floor that shouldn't exist. The doors open onto a room that looks like every Wien common room \u2014 aggressively beige, fluorescent-lit, furnished with chairs that actively discourage sitting. In the center sits the Guardian of the Sixth Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Jaded Senior", avatar: "\uD83E\uDDD3", role: "Guardian of the Sixth Circle \u2014 Has lived in Wien for two years and claims to prefer it" },
+      text: "{playerName}. Your hot take was \"{playerTake}.\" Interesting. I've heard worse. I've heard better. I've heard everything in this building, because Wien is where the contrarians go to marinate in their own opinions."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Jaded Senior", avatar: "\uD83E\uDDD3", role: "Guardian of the Sixth Circle \u2014 Has lived in Wien for two years and claims to prefer it" },
+      text: "But here's the thing about heresy: not every hot take is wrong, and not every tradition is sacred. The real test isn't whether you can be contrarian \u2014 anyone in Wien can do that. The test is whether you can tell the difference between a take that challenges convention because it's TRUE and a take that's just noise."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Jaded Senior", avatar: "\uD83E\uDDD3", role: "Guardian of the Sixth Circle \u2014 Has lived in Wien for two years and claims to prefer it" },
+      text: "Three takes are coming your way. For each one, you decide: is it genuine heresy \u2014 delusional, wrong, the kind of take that gets you laughed out of a seminar? Or is it actually based \u2014 uncomfortable but true? Get at least two right, and you've proven you can think for yourself. Get it wrong, and you're just another Wien contrarian yelling into the void."
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The Hot Take Tribunal",
+    intro: "Three Columbia hot takes. Each one sounds bold. Each one has defenders. But some are genuinely insightful and others are pure delusion. Your job: tell the difference. Judge at least two correctly to prove you're not just a contrarian \u2014 you're a thinker.",
+    requiredCorrect: 2,
+    rounds: [
+      {
+        sender: "HOT TAKE",
+        time: "Exhibit A",
+        dm: "\"The Core Curriculum is honestly just performative intellectualism. Nobody actually becomes a better person from reading the Iliad. It's a flex, not an education.\"",
+        options: [
+          { text: "Based \u2014 this has truth to it", correct: false },
+          { text: "Heresy \u2014 this is delusional", correct: true }
+        ],
+        correctFeedback: "Correct. The Core is imperfect and worth critiquing \u2014 but dismissing it entirely as 'performative' is the lazy contrarian take. The Iliad IS hard. The seminars ARE uncomfortable. That discomfort is the point. Calling it a flex is what people say when they didn't do the reading.",
+        wrongFeedback: "The Jaded Senior shakes their head. The Core has real flaws worth debating \u2014 but calling the entire thing 'performative' is the kind of reductive hot take that sounds smart at a party and crumbles under five seconds of scrutiny. That's not insight. That's a tweet."
+      },
+      {
+        sender: "HOT TAKE",
+        time: "Exhibit B",
+        dm: "\"Wien is actually the best-kept secret in Columbia housing. It's ugly, sure. But you get a single, nobody glamorizes it so expectations are low, and the building's reputation keeps the annoying people out. Under-promise, over-deliver.\"",
+        options: [
+          { text: "Based \u2014 this has truth to it", correct: true },
+          { text: "Heresy \u2014 this is delusional", correct: false }
+        ],
+        correctFeedback: "Correct. It's ugly, yes. But the Wien apologists have a genuine point. Singles are valuable. Low expectations protect you from disappointment. And the people who end up here develop a weird, defiant pride that's more authentic than any Wallach networking event. Sometimes the heretics are right.",
+        wrongFeedback: "The Jaded Senior raises an eyebrow. Think again \u2014 this take actually has logic behind it. Not every contrarian opinion is wrong. Wien IS ugly. But 'ugly and underrated' is a real phenomenon. Dismissing it reflexively is the same mistake the orthodoxy makes about every challenger."
+      },
+      {
+        sender: "HOT TAKE",
+        time: "Exhibit C",
+        dm: "\"The housing lottery is a completely fair system. Every student has an equal shot, the randomization works perfectly, and people who complain about it are just sore losers who didn't plan well enough.\"",
+        options: [
+          { text: "Based \u2014 this has truth to it", correct: false },
+          { text: "Heresy \u2014 this is delusional", correct: true }
+        ],
+        correctFeedback: "Correct. This is pure heresy. The housing lottery is a chaotic, opaque system that has broken friendships, shattered roommate groups, and exiled innocent people to Wien and beyond. Calling it 'completely fair' is the most delusional take in the entire Sixth Circle. Even the Algorithm itself wouldn't claim this.",
+        wrongFeedback: "The Jaded Senior actually laughs. You think the housing lottery is FAIR? It has displaced entire friend groups, rewarded nobody in particular, and operates with the transparency of a black hole. This isn't a defensible take \u2014 it's the Columbia equivalent of saying the weather is 'by design.'"
+      }
+    ],
+    successText: "The tribunal rests. The Jaded Senior leans back and, for the first time, looks almost impressed. You didn't just have takes \u2014 you had discernment. You could tell the difference between a genuine challenge to the orthodoxy and noise dressed up as insight. That's rarer than you think in Wien.",
+    failText: "The Jaded Senior sighs. You're thinking like a contrarian, not a critic. Being edgy isn't the same as being right. Go back, reconsider, and try to actually THINK about which takes hold up and which ones are just vibes."
+  },
+
+  victory: "The fluorescent lights of Wien flicker and die. The beige walls crack. The Architecture Critic watches the concrete crumble with something almost like satisfaction. The Core Denier is still tweeting. Officer Dis holsters their radio and watches you approach the gate.\n\nYou saw through the noise, {playerName}. In a building full of people who mistake contrarianism for intelligence, you proved you could tell the difference between a hot take and a real one. Not every heresy is wrong. Not every tradition is sacred. The truth lives in the uncomfortable middle.\n\nBeyond this point, the gates of Columbia end. Public Safety cannot follow. You are leaving the world of RAs and quiet hours and entering something older, stranger, and stickier.\n\nCircle Six \u2014 complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 7: SORORITY HOUSES — FRAUD
+// ══════════════════════════════════════════════════════════
+const circle7 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You step through the gates of Columbia and the air changes. No more limestone. No more Public Safety checkpoints. No more pretending this is all about academics. You've entered Sorority Row — a stretch of brownstones where the facades are immaculate and everything behind them is performance. Welcome to the Seventh Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "Take a look back at those gates, {playerName}. You notice all the security? The checkpoints, the CUID scanners, Public Safety at every entrance? That didn't used to be like this. The gates got tighter after the protests — after the encampments, the arrests, the politics that turned Columbia into a national headline. The administration panicked. Then the president resigned. Then the interim president. Then whoever came after that. I've lost count. The adults who are supposed to run this place can't stop tripping over each other, and every time one of them falls, they add another security checkpoint like that's going to fix it."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "That's the thing about the gates — they're not really about keeping people out. They're about the university performing control while everything above the gates is in freefall. New deans every semester. Policies that change with the news cycle. A board of trustees that treats the school like a PR crisis instead of a campus. The students picked sides, the administration picked survival, and the gates got locked tighter as if that would hold it all together. It didn't. But the checkpoints look great in the safety report."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "Anyway. We're outside the gates now. Different rules out here. This is Fraud — not the criminal kind, the social kind. This is where image is currency and authenticity is a liability. Every smile is strategic. Every Instagram story is workshopped. Every friendship is also a networking opportunity. The brownstones look warm and inviting from the outside. That's the point. That's the fraud. I dated someone in Greek life once. Everything was perfect on the surface. Emphasis on 'surface.'"
+    },
+
+    // ── NPC 1: THE RUSH CHAIR ──
+    {
+      type: "dialogue",
+      character: { name: "The Rush Chair", avatar: "🌸", role: "Has perfected the art of enthusiastic insincerity" },
+      text: "Oh my GOD, hi!! {playerName}?! I feel like I KNOW you already! Come in, come in — we're SO happy you're here! Do you want water? Sparkling or still? We have both! We have EVERYTHING! This is going to be the BEST conversation!!"
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Is this energy... real?",
+          response: "Real? Define real! Is anything real? Is joy a performance if you've performed it enough times that you've genuinely convinced yourself? I've done fourteen rush conversations today and every single one has been the BEST conversation I've ever had. And I mean that! Every time! The trick is I can't remember any of the previous ones. My short-term memory resets between PNMs. It's a gift, {playerName}. Honestly."
+        },
+        {
+          text: "What are you actually looking for in recruits?",
+          response: "Great question! We're looking for people who are authentic, genuine, down-to-earth, and REAL. Also you should have a clean Instagram, a vaguely interesting extracurricular that photographs well, and the ability to hold a conversation about your 'passions' for exactly 90 seconds before seamlessly pivoting to theirs. That's not fraud — that's social intelligence! There's a difference! ...Right?"
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Rush Chair", avatar: "🌸", role: "Has perfected the art of enthusiastic insincerity" },
+      text: "Between us? The hardest part of rush isn't evaluating people. It's the performance. You have to be 'on' for six hours straight. Smiling until your face hurts. Saying 'oh my god I LOVE that!' to things you genuinely do not care about. By the end of rush week my voice is hoarse, my face is frozen, and I've told forty strangers they're my 'instant best friend.' And the worst part? Some of them believe it."
+    },
+
+    // ── NPC 2: THE CLOUT ALCHEMIST ──
+    {
+      type: "dialogue",
+      character: { name: "The Clout Alchemist", avatar: "✨", role: "Turns social events into personal brand content" },
+      text: "Welcome to the content factory, {playerName}. Every mixer, every philanthropy event, every themed brunch — it's all material. I posted a 'candid' photo of our sisterhood retreat last week. Took 47 takes. The caption said 'these girls are my whole world' and I couldn't name three of them if you put a gun to my head."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Doesn't that feel... hollow?",
+          response: "Hollow? {playerName}, it's CONTENT. The hollow IS the content. You think anyone on Instagram is posting reality? We're all curating. I'm just better at it. My philanthropy post got 300 likes and raised zero dollars. My 'study grind' story was filmed in Butler but I was watching Netflix the whole time. The image is the product. The experience is irrelevant. Welcome to the attention economy."
+        },
+        {
+          text: "What's the end goal of all this?",
+          response: "Influence. And influence converts to... more influence. Which converts to invitations, which converts to connections, which converts to a job in marketing or PR where I get PAID to do this professionally. I'm not wasting time on social media, {playerName}. I'm building my portfolio. Every post is a pitch. Every follower is a data point. The fraud is that I'm pretending this is casual when it's the most calculated thing I do."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Clout Alchemist", avatar: "✨", role: "Turns social events into personal brand content" },
+      text: "Quick question for the road — and be honest. What's the most impressive-sounding thing you can say about yourself? Not the truth — the VERSION. The elevator pitch. The thing you'd say at a mixer to sound interesting."
+    },
+    {
+      type: "input",
+      character: { name: "The Clout Alchemist", avatar: "✨", role: "Turns social events into personal brand content" },
+      prompt: "What's your elevator pitch version of yourself?",
+      placeholder: "I'm a..., I do..., I founded...",
+      stateKey: "playerPitch",
+      response: "\"{playerPitch}\" — see, THAT'S a brand. Doesn't matter if it's the whole truth. It's the right truth for the right audience. The Seventh Circle isn't about lying, {playerName}. It's about curation. And you just curated yourself beautifully."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "There is no Public Safety here. Beyond the gates, Columbia's official security apparatus ends. Instead, standing at the door of the brownstone, you encounter something different — a social gatekeeper. Every organization has one."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Door Girl", avatar: "🚪", role: "Unofficial Security — Decides who's 'on the list' and who's 'not getting in'" },
+      text: "{playerName}? Hm. Let me check. ...You're not on the list. But you seem chill. I'll let you in. Just don't be weird. And don't post the location. And don't bring anyone. And if anyone asks, you know Olivia. Everyone knows an Olivia."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What makes someone 'on the list'?",
+          response: "Vibes. And by vibes I mean a complicated algorithm of social proximity, Instagram follower count, whether you've been seen at the right events, and whether anyone currently inside has vouched for you. It's completely arbitrary and totally consistent. Some people think Greek life is about sisterhood. It's actually about list management. The list is the real institution."
+        },
+        {
+          text: "Who's Olivia?",
+          response: "Nobody knows. She's a social construct. Every sorority has an Olivia — someone whose name you can drop to get into anything. 'I know Olivia' is the skeleton key of Greek life. The best part? There might not even BE an Olivia. She's a collective fiction, a shared password. If everyone claims to know her and nobody questions it, she's as real as she needs to be. That's the Seventh Circle for you."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The brownstone narrows into a hallway decorated with composite photos — rows of matching smiles, matching poses, matching energy. At the end of the hall, behind a desk covered in spreadsheets and color-coded sticky notes, sits the Guardian of the Seventh Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Panhellenic President", avatar: "👑", role: "Guardian of the Seventh Circle — Manages the managed image" },
+      text: "{playerName}. I've been watching you navigate the Row. Your elevator pitch was \"{playerPitch}.\" Very polished. Very on-brand. But that's the problem with the Seventh Circle — everyone has a pitch. Everyone has a brand. Everyone is performing a version of themselves that's three degrees removed from who they actually are."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Panhellenic President", avatar: "👑", role: "Guardian of the Seventh Circle — Manages the managed image" },
+      text: "To leave the Seventh Circle, you have to prove you can see through the performance. Three social media posts are coming your way. Each one looks perfect on the surface. But some of them are genuine, and some are pure fraud — engineered for engagement, detached from reality. Can you tell which is which? Or has the feed already broken your ability to tell the difference?"
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The Feed of Fraud",
+    intro: "Three posts from Sorority Row. Each one is polished, curated, and aesthetically flawless. But some are authentic moments that happen to look good, and others are pure performance — staged, filtered, and fraudulent to the core. Identify the fraud in at least two to prove the feed hasn't fooled you.",
+    requiredCorrect: 2,
+    rounds: [
+      {
+        sender: "INSTAGRAM POST",
+        time: "Posted 3h ago",
+        dm: "📸 Photo: Twelve girls in matching white tops on a rooftop at golden hour. Caption: \"My forever girls. Can't believe we found each other. Literally crying writing this caption. I'd be LOST without these women. 🤍🥹 #sisterhood #foundmypeople #blessed\"\n\n742 likes. 38 comments, all some variation of \"OBSESSED with you guys 😭\"",
+        options: [
+          { text: "Genuine — real friendship, good photo", correct: false },
+          { text: "Fraud — staged performance of closeness", correct: true }
+        ],
+        correctFeedback: "Correct. Twelve girls in matching outfits didn't spontaneously gather on a rooftop at golden hour. This was planned, coordinated, and captioned by committee. The \"literally crying writing this\" is doing a lot of heavy lifting. At least four of those girls haven't spoken since the photo was taken. The image is real. The intimacy is manufactured.",
+        wrongFeedback: "The Panhellenic President raises an eyebrow. Matching outfits? Golden hour? 'Literally crying writing this caption'? This is the Seventh Circle's masterwork — friendship as content strategy. The photo is real. The feelings described in the caption are... optimistic. This one's fraud, {playerName}."
+      },
+      {
+        sender: "INSTAGRAM STORY",
+        time: "Posted 8h ago",
+        dm: "📸 Blurry photo of a kitchen at 1 AM. Three girls in pajamas, flour everywhere, one of them holding up a lopsided cake with 'HAPPY BIRTHDAY MEG' written in icing that's actively sliding off. Caption: \"we tried 😭💀\" No filter. Bad lighting. Someone's eyes are half-closed.",
+        options: [
+          { text: "Genuine — real moment, unpolished", correct: true },
+          { text: "Fraud — calculated 'authenticity'", correct: false }
+        ],
+        correctFeedback: "Correct. This one's real. The bad lighting, the collapsing cake, the flour-covered pajamas — nobody curates this. The Seventh Circle produces a lot of fraud, but not everything on Sorority Row is performance. Sometimes people just bake a bad cake at 1 AM because they love their friend. The blurriness IS the proof.",
+        wrongFeedback: "The Panhellenic President shakes her head. Not everything is fraud, {playerName}. Nobody stages a lopsided cake in bad lighting at 1 AM. The whole point of manufactured authenticity is that it LOOKS effortless while being carefully produced. This is genuinely effortless. It's just... friendship. It exists even here."
+      },
+      {
+        sender: "LINKEDIN POST",
+        time: "Posted 2d ago",
+        dm: "\"So grateful to announce that I've been selected as Philanthropy Chair for [sorority]. This role has taught me SO much about leadership, event planning, and giving back to the community. Excited to make a real impact this semester! 🌟 #leadership #philanthropy #grateful\"\n\n89 likes. 12 comments from other Greek life members saying \"SO deserved queen!! 👏\"",
+        options: [
+          { text: "Genuine — she's really passionate about it", correct: false },
+          { text: "Fraud — resume padding disguised as gratitude", correct: true }
+        ],
+        correctFeedback: "Correct. LinkedIn Philanthropy Chair announcements are the Seventh Circle's favorite export. 'Leadership, event planning, and giving back' is a resume bullet point dressed up as a heartfelt revelation. The hashtags give it away — #grateful is doing the work of 'please see this, future employers.' The community impact? Planning one fundraiser bake sale. But on LinkedIn, that's a leadership journey.",
+        wrongFeedback: "The Panhellenic President smirks. Read it again, {playerName}. 'Grateful to announce.' 'Leadership, event planning, and giving back.' '#leadership #philanthropy #grateful.' This isn't a reflection — it's a LinkedIn optimization exercise. The gratitude is real. The audience it's performing for is recruiters, not the community."
+      }
+    ],
+    successText: "The Panhellenic President closes her laptop and, for the first time, drops the polished smile. 'You can see it,' she says quietly. 'Most people can't. They scroll and double-tap and never question what's real and what's performance. You questioned it. That's how you leave the Seventh Circle — not by rejecting social media, but by learning to read it critically. The feed is a text. Analyze it like one.'",
+    failText: "The Panhellenic President tilts her head. 'The feed got you, {playerName}. You're liking posts without questioning them and questioning genuine moments because you've become too cynical. The Seventh Circle's trap isn't believing everything — it's losing the ability to tell the difference. Try again with clearer eyes.'"
+  },
+
+  victory: "The composite photos on the wall shimmer and dissolve. The Rush Chair's smile finally relaxes. The Clout Alchemist puts her phone down — actually down, not 'down but still checking.' The Door Girl steps aside without checking a list.\n\nYou navigated the Seventh Circle, {playerName}. The sin of Fraud isn't about lying — it's about the gap between presentation and reality, and how social life on Sorority Row has turned that gap into an art form. Rush smiles, curated feeds, LinkedIn philanthropy announcements — none of it is evil. But none of it is quite real, either. You saw through it.\n\nDeeper now. Beyond the brownstones. The fraternity houses await, and they don't bother with facades.\n\nCircle Seven — complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 8: FRAT HOUSES — VIOLENCE
+// ══════════════════════════════════════════════════════════
+const circle8 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "The brownstones of Sorority Row give way to something louder, stickier, and structurally compromised. A bass line shakes the sidewalk. A pledging banner hangs crooked from a fire escape. A solo cup rolls past your feet like a tumbleweed. You've reached the Frat Houses. Welcome to the Eighth Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "Violence. Dante's broadest sin — against others, against the self, against nature. In the frat houses, that translates to hazing, a liver that filed for divorce sophomore year, and a building that hasn't been fully intact since 2017. And behind all of it, the great accelerant: alcohol. The thing nobody calls a problem because everyone's doing it. The pregame that becomes the game. The 'just a few drinks' that rewrites the evening. I've been to these parties, {playerName}. I've been the guy who says 'one more' four times. The energy here is chaotic, loud, and soaked. Nobody is curating an Instagram story. Nobody needs to. The destruction IS the content."
+    },
+
+    // ── NPC 1: THE PLEDGE EDUCATOR ──
+    {
+      type: "dialogue",
+      character: { name: "The Pledge Educator", avatar: "🎖️", role: "Title is 'Educator' — job description is murkier" },
+      text: "You're here for the tour? Cool. Cool. So this is the main floor. Don't touch that wall — it's load-bearing but also... wet? We're not sure why. The couch has been here since before anyone currently in the house was born. It has achieved sentience. We respect it."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What exactly does a 'Pledge Educator' do?",
+          response: "GREAT question. Officially? I mentor new members through the onboarding process. I teach them the history of the fraternity, the values, the traditions. Unofficially? I am the architect of discomfort. I create bonding experiences through shared adversity. Is that hazing? No. Hazing is illegal. This is... structured character development. With push-ups. At 4 AM. In matching outfits. Totally different, {playerName}. Totally different."
+        },
+        {
+          text: "How did the house get like... this?",
+          response: "Entropy, {playerName}. Pure entropy. Every year a new pledge class moves in, full of energy and ambition. By senior year they've punched a hole in the drywall, broken two banisters, and accepted that the basement floods when it rains. We don't fix things. We COMMEMORATE them. See that hole? That's from 2019. We put a frame around it. It's art now. The house isn't falling apart. It's developing character."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Pledge Educator", avatar: "🎖️", role: "Title is 'Educator' — job description is murkier" },
+      text: "The alumni keep asking why their donations aren't going to house repairs. Brother, the donations ARE the house repairs. You should've seen the bathroom BEFORE the renovation. Actually, no. Nobody should've seen that bathroom. It was a Geneva Convention violation. We power-washed it and three layers of floor came off. Found tile from the '80s. Possibly the 1880s. And underneath? Beer. Somehow. Fossilized beer from a party that predates everyone in this house. Alcohol is the connective tissue of this building, {playerName}. Structurally and spiritually."
+    },
+
+    // ── NPC 2: THE PARTY ARCHITECT ──
+    {
+      type: "dialogue",
+      character: { name: "The Party Architect", avatar: "🔊", role: "Has blown the same speaker three times this semester" },
+      text: "Yo — {playerName}, right? Welcome to the function. Or what's LEFT of the function. We had a party last weekend that got shut down in 22 minutes. New record. The previous record was 31 minutes. We're speedrunning noise complaints now. It's a competitive sport."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Who keeps shutting you down?",
+          response: "Neighbors. Always the neighbors. They call the cops like it's a reflex. We start setting up at 9, by 9:15 someone's already dialed 311. Last time the officer walked in, looked around, and said 'at least nobody's on the roof this time.' That's progress, {playerName}. We're GROWING. But real talk — the parties only get violent because of the drinking. Sober, this is just a house full of guys with bad taste in music. Add alcohol, and suddenly someone's trying to do a backflip off the stairs. The booze is the catalyst. Every broken table, every noise complaint, every 3 AM trip to the ER — trace it back and there's a handle of Tito's at the origin."
+        },
+        {
+          text: "Why not just... throw quieter parties?",
+          response: "Quieter? {playerName}, a quiet frat party is just a group of guys standing around in a sticky room with the lights on. That's not a party. That's a support group. The volume IS the event. The bass IS the invitation. If the neighbors can't feel it, we haven't started yet. Is that violent? Maybe. But it's also tradition. And in the Eighth Circle, tradition and violence are the same thing."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Party Architect", avatar: "🔊", role: "Has blown the same speaker three times this semester" },
+      text: "Real talk though — what's the most reckless thing you've done at college? Nothing leaves this circle. And I mean that literally — the acoustics in this house are so bad that sound doesn't travel past the front door. It just gets absorbed by the walls. The walls have heard things, {playerName}. The walls don't judge."
+    },
+    {
+      type: "input",
+      character: { name: "The Party Architect", avatar: "🔊", role: "Has blown the same speaker three times this semester" },
+      prompt: "What's the most reckless thing you've done at college?",
+      placeholder: "One time I..., I once...",
+      stateKey: "playerReckless",
+      response: "\"{playerReckless}\" — respect. See, that's the thing about the Eighth Circle. Everyone who walks through this door has a story they don't tell in interviews. The frat house doesn't create the chaos, {playerName}. It just gives the chaos a venue. And a sticky floor."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "There is no Public Safety. There is no RA. But standing near the keg — arms crossed, expression unreadable — is someone who serves a similar function through sheer physical presence and social authority."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Sober Monitor", avatar: "🦺", role: "Unofficial Eighth Circle Security — The only sober person in the building" },
+      text: "{playerName}. Yeah, I see everything. That's the job. I'm the sober monitor — which means I stand here, stone-cold lucid, watching the chaos unfold in high definition while everyone else has the blur filter on. You want to know what violence really looks like? It's watching someone try to arm-wrestle on a folding table. It's watching the folding table lose."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Why would anyone volunteer for this job?",
+          response: "Volunteer? {playerName}, I was ASSIGNED. Every brother takes a turn. It's supposed to be about safety and responsibility. In practice, it's about standing in a corner watching your friends poison themselves in real time while everyone pretends it's fun. You know what sobriety shows you? That the 'funny' guy doing shots on the table isn't funny — he's three drinks past his limit and nobody's counting. Every weekend I watch people I care about drink like it's a competitive sport, and Monday morning we call it 'going out.' We don't call it what it is. The drywall and I share a bond now. We're both load-bearing and we're both tired."
+        },
+        {
+          text: "What's the worst night you've monitored?",
+          response: "Last semester. Homecoming. I won't give you details because I've repressed most of them. But I will say this: two tables were broken, the basement flooded for reasons unrelated to plumbing, someone tried to crowd-surf in a room with a seven-foot ceiling, and at 2 AM I found a pledge asleep in a recycling bin. Not the trash — the recycling. Even unconscious, he was environmentally conscious. That's Columbia for you. But here's the part nobody talks about: the next morning, three guys couldn't remember how they got home. One woke up in the wrong building. And we laughed about it. We called it a 'great night.' Nobody said the word 'blackout' because if you name it, you have to deal with it. The Eighth Circle runs on alcohol, {playerName}. The violence is just what happens when the drinking stops being social and starts being structural."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The stairs descend to the basement — the true heart of every frat house. The ceiling is low. The floor is unspeakable. Christmas lights from three years ago provide the only illumination. On a throne made of stacked folding chairs sits the Guardian of the Eighth Circle."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The President Emeritus", avatar: "🪑", role: "Guardian of the Eighth Circle — Has survived four years of this and it shows" },
+      text: "{playerName}. You admitted your most reckless moment was \"{playerReckless}.\" I appreciate the honesty. Down here, nobody pretends to be civilized. That's the difference between the Seventh and Eighth Circles — the sororities perform perfection. We perform destruction. Both are performances. Ours is just louder."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The President Emeritus", avatar: "🪑", role: "Guardian of the Eighth Circle — Has survived four years of this and it shows" },
+      text: "Dante's Violence had three rings: violence against others, violence against the self, and violence against nature. In the frat house, that translates to hazing, hangovers, and what we did to this basement. And running through all three like an open tap? Alcohol. The great equalizer, the great excuser. 'I was drunk' is the Eighth Circle's get-out-of-jail-free card. It explains the broken furniture, the 3 AM fights, the texts you delete in the morning. But explaining isn't excusing. To leave, you have to prove you know the difference between chaos that bonds and chaos that breaks — and recognize what's fueling the fire."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The President Emeritus", avatar: "🪑", role: "Guardian of the Eighth Circle — Has survived four years of this and it shows" },
+      text: "Three scenarios from frat life. In each one, decide: is it harmless chaos — dumb but ultimately fine — or is it genuinely destructive violence that crosses the line? Get at least two right. The basement is watching."
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The Basement Tribunal",
+    intro: "Three scenes from frat house life. Each one involves some form of chaos. Your job: distinguish the dumb-but-harmless from the genuinely destructive. The Eighth Circle isn't about eliminating chaos — it's about recognizing when chaos crosses the line. Get at least two right.",
+    requiredCorrect: 2,
+    rounds: [
+      {
+        sender: "SCENARIO",
+        time: "Saturday, 11:45 PM",
+        dm: "The pledge class has been told to learn and perform the fraternity's founding song — all twelve verses — in full harmony by midnight. They've been practicing for three hours. It's terrible. Objectively the worst sound any human has produced. But they're laughing, they're bonding, and when they finally nail the chorus, the whole house cheers. Nobody was threatened. Nobody was forced. It was just... deeply, profoundly bad music.",
+        options: [
+          { text: "Harmless chaos — dumb but fine", correct: true },
+          { text: "Destructive violence — crosses the line", correct: false }
+        ],
+        correctFeedback: "Correct. Bad singing isn't violence. Shared struggle over something low-stakes — even something forced and silly — can genuinely build bonds. Nobody got hurt. Nobody was humiliated. The only victim was music itself, and music will recover.",
+        wrongFeedback: "The President Emeritus shakes his head. This one's harmless, {playerName}. Learning a song together — even badly — is the kind of shared dumb experience that actually creates real friendship. Not every fraternity tradition is sinister. Some of them are just corny. Know the difference."
+      },
+      {
+        sender: "SCENARIO",
+        time: "Friday, 2:30 AM",
+        dm: "A brother who's had too much to drink is slumped on the basement couch. His friends are drawing on his face with marker. One of them takes a photo and posts it to the group chat with the caption 'legend.' He's not conscious enough to consent to any of this. By morning, the photo has been screenshotted fourteen times and someone's already sent it to a girl he's been talking to.",
+        options: [
+          { text: "Harmless chaos — dumb but fine", correct: false },
+          { text: "Destructive violence — crosses the line", correct: true }
+        ],
+        correctFeedback: "Correct. This is violence against a person who can't consent. Drawing on someone's face might seem minor, but the photo, the group chat, the screenshots — that's humiliation packaged as humor. The Eighth Circle's most insidious trick: framing cruelty as comedy and disrespect as tradition. He didn't agree to be content.",
+        wrongFeedback: "The President Emeritus gives you a hard look. He can't consent, {playerName}. He's unconscious. The marker is one thing — the photo, the screenshots, sending it to someone he likes? That's humiliation. The fact that everyone's laughing doesn't make it harmless. It makes it normalized. And that's worse."
+      },
+      {
+        sender: "SCENARIO",
+        time: "Sunday, 4:00 PM",
+        dm: "After a long weekend, four brothers spend the entire afternoon deep-cleaning the house. They blast music, argue about whose turn it is to scrub the bathroom, and one of them discovers something behind the fridge that may have once been food. The kitchen ends up cleaner than it's been in months. The drywall hole from last night gets patched (badly). Someone hangs an air freshener. It's the most constructive thing this house has done all semester.",
+        options: [
+          { text: "Harmless chaos — dumb but fine", correct: true },
+          { text: "Destructive violence — crosses the line", correct: false }
+        ],
+        correctFeedback: "Correct. This is the opposite of violence — it's restoration. Cleaning up after chaos, patching the drywall, scrubbing the bathroom. The Eighth Circle isn't all destruction. Sometimes the same energy that breaks things also fixes them. Badly. With the wrong kind of spackle. But the effort counts.",
+        wrongFeedback: "The President Emeritus stares at you. They're CLEANING, {playerName}. This is literally the most wholesome thing that happens in a frat house. Not everything here is destructive. Sometimes the chaos cycles back around to maintenance. It's ugly maintenance, sure. But it's maintenance."
+      }
+    ],
+    successText: "The folding-chair throne creaks as the President Emeritus stands. He looks around the basement — the Christmas lights, the patched drywall, the unspeakable floor — with something that might be affection or might be PTSD. 'You get it,' he says. 'The Eighth Circle isn't about condemning the chaos. It's about knowing when it's bonding and when it's breaking. Every frat house lives on that line. The good ones stay on the right side. Not always. But enough.'",
+    failText: "The President Emeritus sits back on his folding-chair throne. 'You're either seeing violence everywhere or nowhere, {playerName}. Both are dangerous. If everything's harmless, you'll let real damage slide. If everything's destructive, you'll miss the moments that actually matter. Come back when you can read the room — literally. This basement is a text. Analyze it.'"
+  },
+
+  victory: "The Christmas lights flicker once and go dark. The bass fades. The Pledge Educator stops mid-push-up and looks up. The Party Architect finally turns the speaker off — not because anyone told him to, but because even he's tired. The Sober Monitor exhales for the first time all night. Somewhere, a handle of vodka sits half-empty on a counter. Nobody claims it. Nobody ever does.\n\nYou made it through the Eighth Circle, {playerName}. Violence here isn't just about punches and broken furniture — it's about the line between chaos that creates community and chaos that destroys people. And it's about the thing nobody wants to name: the drinking that fuels it all, the culture that normalizes it, the mornings-after that everyone laughs off because confronting it would mean confronting themselves. The frat house exists on that line, and most of its residents never think about which side they're on. You did.\n\nOne circle remains. Below the frats, below the sororities, below everything — the Streets. Cocytus. The frozen bottom of Columbia's Inferno. The deepest betrayal.\n\nCircle Eight — complete."
+};
+
+// ══════════════════════════════════════════════════════════
+//  CIRCLE 9: THE STREETS — TREACHERY (COCYTUS)
+// ══════════════════════════════════════════════════════════
+const circle9 = {
+  scenes: [
+    // ── INTRO ──
+    {
+      type: "narration",
+      text: "You step off the last stoop and onto the sidewalk. The frat music fades behind you. The sorority brownstones are distant now. Ahead of you: Broadway, Amsterdam, Morningside. The Streets. The temperature drops — not literally, but something in the air changes. The social warmth of campus, however performative, is gone. Out here, you're alone. Welcome to the Ninth Circle. Cocytus. The frozen lake at the bottom of Hell."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Upperclassman", avatar: "🎓", role: "Your Guide Through the Inferno" },
+      text: "This is the bottom, {playerName}. The Ninth Circle. In Dante's Inferno, this isn't fire — it's ice. The worst sinners aren't burning. They're frozen. Because treachery — betrayal of those who trust you — is the coldest sin. It requires closeness first. You can't betray a stranger. You can only betray someone who let you in. And on these streets, where the Columbia bubble meets the city it displaced... treachery takes a thousand forms. I've been your guide through eight circles. This is the one that made me want to show you all of it. Pay attention here. This one matters."
+    },
+
+    // ── NPC 1: THE TOWNIE ──
+    {
+      type: "dialogue",
+      character: { name: "The Townie", avatar: "🏙️", role: "Has lived in this neighborhood longer than Columbia has had a housing lottery" },
+      text: "You're from Columbia, right? I can tell. It's the walk. The backpack. The way you look at the bodegas like they're a cultural experience instead of just... a store. I've lived here twenty-three years, {playerName}. My family was here before the campus expanded, before the rents tripled, before every other storefront became a Sweetgreen."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What was the neighborhood like before?",
+          response: "Before? It was ours. The barbershop on 110th? That was Manny's for thirty years. Now it's a smoothie place. The laundromat where everyone knew each other? Luxury apartments. Columbia kept buying blocks, kept building, kept 'improving' the neighborhood — for who? Not for us. For the students who live here four years and leave. That's the treachery, {playerName}. You move into someone's home, you change it to suit you, and then you graduate and forget it existed. The neighborhood remembers, though. We always remember."
+        },
+        {
+          text: "Do you resent the students?",
+          response: "Resent? Nah. Not the students — you're kids. You didn't choose to gentrify Harlem. You chose a school and the school did the rest. The treachery isn't personal — it's institutional. Columbia makes promises to the community. Affordable housing. Local hiring. Investment. Then the fine print arrives and the promises dissolve. That's Cocytus-level betrayal: not a stranger stabbing you in the back, but a neighbor you trusted slowly pricing you out of your own block with a smile and a community benefits agreement."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Townie", avatar: "🏙️", role: "Has lived in this neighborhood longer than Columbia has had a housing lottery" },
+      text: "I don't blame you for being here. I blame the machine that brought you here and told you not to look too closely at what it displaced. Every time you swipe into a new Columbia building on 125th, remember: something was there before. Someone was there before. The Ninth Circle isn't about villains. It's about systems that betray trust so quietly that nobody notices until it's too late."
+    },
+
+    // ── NPC 2: THE TRANSFER STUDENT ──
+    {
+      type: "dialogue",
+      character: { name: "The Transfer Student", avatar: "🧊", role: "Came to Columbia for the promise — stayed despite the reality" },
+      text: "I transferred in sophomore year. You know what they tell transfers? 'You'll fit right in! Columbia is so welcoming!' That's the brochure talking. The reality? Everyone already has their friend groups from freshman year. The housing lottery puts you wherever nobody else wanted. Clubs have already filled their leadership pipelines. You show up and the door is technically open but every seat is taken."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "Did it get better?",
+          response: "Define 'better.' I found people eventually. But the betrayal wasn't the loneliness — it was the promise that there wouldn't be any. Columbia sells belonging. That's the brand. 'Join our community.' But community isn't something you can sell, {playerName}. It's something you build. And transfers have to build it from scratch while everyone around them acts like it was always there. The treachery is the gap between the brochure and the experience. They knew. They knew and they recruited us anyway."
+        },
+        {
+          text: "What's the worst part about being a transfer?",
+          response: "The worst part? Everyone assumes you had the same experience they did. 'Remember NSOP?' No. 'Remember freshman floor bonding?' No. 'Remember when we all went to the Wien party?' NO. I arrived halfway through the movie, {playerName}, and nobody handed me a plot summary. The treachery of the Ninth Circle isn't dramatic — it's quiet. It's being technically included but functionally invisible. It's the invitation that arrives after the event already happened."
+        }
+      ]
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Transfer Student", avatar: "🧊", role: "Came to Columbia for the promise — stayed despite the reality" },
+      text: "So tell me, {playerName}. Honestly. Has Columbia delivered what it promised you? Not the degree — the EXPERIENCE. The belonging. The transformation. Did you get what was advertised? Because down here in the Ninth Circle, we collect the honest answers."
+    },
+    {
+      type: "input",
+      character: { name: "The Transfer Student", avatar: "🧊", role: "Came to Columbia for the promise — stayed despite the reality" },
+      prompt: "Has Columbia delivered on its promise to you?",
+      placeholder: "Honestly..., The truth is..., Yes/No because...",
+      stateKey: "playerPromise",
+      response: "\"{playerPromise}\" — thanks for being real. Most people give the admissions-tour answer. What you just said? That's what the Ninth Circle is for. The truth that lives in the gap between the brochure and the experience. Hold onto that honesty. You'll need it."
+    },
+
+    // ── SECURITY GUARD ──
+    {
+      type: "narration",
+      text: "At the edge of campus, where the Columbia gates are a distant memory, you encounter the last figure of authority in the Inferno. Not Public Safety — they stopped at Wien. Not an RA — their jurisdiction ended floors ago. This is something else entirely."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Night Watchman", avatar: "🌙", role: "Guardian of the Perimeter — Has watched thousands of students walk these streets and never look up" },
+      text: "{playerName}. I've been here longer than your professors. I watch students walk these blocks every night — headphones in, eyes on their phones, moving through a neighborhood they've never really seen. Four years they live here. Four years they eat at the same three restaurants, walk the same two blocks, and call it 'the city.' They never learn the barber's name. They never notice when the bodega on the corner closes."
+    },
+    {
+      type: "choice",
+      choices: [
+        {
+          text: "What do you wish students understood?",
+          response: "That you're guests, {playerName}. This neighborhood existed before Columbia, and if the university ever crumbled tomorrow, it would exist after. The treachery isn't that students are bad people — most of you aren't. It's that the institution teaches you to see the neighborhood as a backdrop to YOUR experience instead of a place with its own story. You walk through Harlem like it's a set. It's not a set. People live here. People who aren't going anywhere after graduation."
+        },
+        {
+          text: "Do you think students can do better?",
+          response: "Some do. I've seen students who learn the names. Who shop local, not just for Instagram content but because they actually care. Who show up to community board meetings. But they're the exception. The system isn't built for it. Columbia wants you focused inward — on campus, on classes, on the Columbia experience. Looking outward takes effort. The treachery of the Ninth Circle is that the bubble is comfortable, {playerName}. Breaking out of it requires choosing to see what you weren't asked to see."
+        }
+      ]
+    },
+
+    // ── GUARDIAN ──
+    {
+      type: "narration",
+      text: "The street narrows. The lights dim. The sounds of Broadway fade until all you hear is wind. The air is cold — genuinely cold now, not metaphorically. Your breath crystallizes. The sidewalk beneath your feet has turned to ice. Black, smooth, ancient ice. You've reached the bottom. Cocytus. And seated in the frozen center of the Ninth Circle, immovable, is the final Guardian."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Alma Mater", avatar: "🗽", role: "Guardian of the Ninth Circle — The bronze statue, animated, ancient, and tired of your excuses" },
+      text: "{playerName}. You've descended through all nine circles. Limbo's indecision, Carmen's lust, John Jay's gluttony, Wallach's greed, Furnald's wrath, Wien's heresy, the sororities' fraud, the frats' violence. And now, at the bottom: treachery. The coldest sin. The one that requires trust before it can break it."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Alma Mater", avatar: "🗽", role: "Guardian of the Ninth Circle — The bronze statue, animated, ancient, and tired of your excuses" },
+      text: "You said Columbia's promise to you was: \"{playerPromise}.\" I've heard thousands of answers to that question. Some grateful. Some bitter. Some honest. Yours was... noted. But the question of the Ninth Circle isn't what Columbia promised YOU. It's what promises were broken to get you here. Whose neighborhood was displaced? Whose community was erased? Whose trust was betrayed by an institution that calls itself a neighbor?"
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Alma Mater", avatar: "🗽", role: "Guardian of the Ninth Circle — The bronze statue, animated, ancient, and tired of your excuses" },
+      text: "I am the Alma Mater. I have sat on these steps since 1903. I have watched this university grow, expand, promise, and betray. I have watched neighborhoods change. I have watched students arrive, transform, and leave without looking back. I hold an open book because knowledge should be free. But the streets around me tell a different story about who pays the price."
+    },
+    {
+      type: "dialogue",
+      character: { name: "The Alma Mater", avatar: "🗽", role: "Guardian of the Ninth Circle — The bronze statue, animated, ancient, and tired of your excuses" },
+      text: "Your final test. Three scenarios of betrayal — institutional, social, personal. Each one asks: do you recognize the treachery, or have you been frozen so long you can't feel it anymore? This is the bottom of the Inferno, {playerName}. No more circles below. No more excuses. See clearly, or stay frozen."
+    },
+
+    // ── CHALLENGE ──
+    { type: "challenge" }
+  ],
+
+  challenge: {
+    type: "rounds",
+    name: "The Frozen Tribunal",
+    intro: "Three acts of betrayal. Each one involves broken trust — institutional, social, or personal. In each scenario, identify the true nature of the treachery. This isn't about good and evil. It's about seeing clearly. Get at least two right to break the ice of Cocytus and complete your descent.",
+    requiredCorrect: 2,
+    rounds: [
+      {
+        sender: "BETRAYAL",
+        time: "Institutional",
+        dm: "Columbia announces a new campus expansion into a historically Black neighborhood. The press release promises 'community investment, local hiring, and affordable housing.' Five years later: the buildings are up, the luxury apartments are full of grad students, the 'community hiring' was three part-time security jobs, and the affordable housing has an income threshold that excludes most of the existing residents. A community board member says: 'They promised us a partnership. What we got was a takeover with better PR.'",
+        options: [
+          { text: "This is treachery — trust was exploited", correct: true },
+          { text: "This is progress — development is complicated", correct: false }
+        ],
+        correctFeedback: "Correct. Development isn't inherently treacherous. But making specific promises to a community — partnership, affordable housing, local hiring — and then hollowing them out while keeping the PR language? That's textbook Ninth Circle. The betrayal isn't the expansion. It's the promise that preceded it. Trust was offered, accepted, and broken.",
+        wrongFeedback: "The Alma Mater's eyes harden. 'Complicated' is the word institutions use when they don't want to say 'broken promise.' Read it again: specific commitments were made to a specific community and specifically not honored. You can debate whether development is good. You cannot debate whether this was honest. It wasn't. That's treachery."
+      },
+      {
+        sender: "BETRAYAL",
+        time: "Social",
+        dm: "A student organization invites a first-generation, low-income student to join their leadership board. 'We need diverse perspectives,' they say. In meetings, her ideas are politely acknowledged and never implemented. She's featured in the org's diversity page on their website. When she pushes back on a decision, she's told she's 'not being a team player.' After a semester, she quietly leaves. The org replaces her photo on the website within a week.",
+        options: [
+          { text: "This is treachery — inclusion was performed, not practiced", correct: true },
+          { text: "This is miscommunication — intentions were good", correct: false }
+        ],
+        correctFeedback: "Correct. This is tokenization — the social version of Cocytus. She was invited not for her perspective but for her presence. Her image was valued; her voice was not. The treachery is that 'we need diverse perspectives' meant 'we need diverse optics.' She trusted the invitation. The invitation was a prop.",
+        wrongFeedback: "The Alma Mater shakes her head. 'Good intentions' is the Ninth Circle's favorite alibi. They used her image. They ignored her input. They replaced her in a week. If the intentions were good, the outcome wouldn't look like this. Treachery doesn't require malice, {playerName}. It just requires broken trust."
+      },
+      {
+        sender: "BETRAYAL",
+        time: "Personal",
+        dm: "Two roommates have been close all year. They study together, eat together, know each other's families. Then housing lottery season arrives. One of them gets a better number and, without discussing it, joins a different housing group — people with better social connections and a guaranteed suite in a nicer dorm. When confronted, they say: 'It's just housing, don't make it personal.' The other roommate ends up in a forced triple in Wien. They don't speak for the rest of college.",
+        options: [
+          { text: "This is treachery — loyalty was abandoned for status", correct: true },
+          { text: "This is practical — housing is a rational decision", correct: false }
+        ],
+        correctFeedback: "Correct. The housing lottery reveals character the way nothing else at Columbia can. 'Don't make it personal' is the coldest sentence in the Ninth Circle — because it was personal. A year of closeness, abandoned for a better room. The treachery isn't choosing comfort. It's pretending the friendship didn't matter while benefiting from it for a year. That's ice-cold. That's Cocytus.",
+        wrongFeedback: "The Alma Mater fixes you with a bronze stare. 'Rational.' Sure. But rationality without loyalty is exactly what fills the Ninth Circle. They built trust over a year and cashed it in for a suite. The betrayal isn't the decision — it's the 'don't make it personal' afterward. Denying the relationship to justify abandoning it. That's treachery, {playerName}. Cold, clean, and quiet."
+      }
+    ],
+    successText: "The ice beneath your feet cracks. Not dramatically — slowly, in hairline fractures that spread outward from where you stand. The Alma Mater watches, and for the first time, the bronze face shifts. Not a smile. Something older than a smile. Recognition.\n\n'You see it,' she says. 'The treachery isn't always dramatic. It's a broken promise dressed up in a press release. It's inclusion that's only skin-deep. It's a friendship abandoned for a better housing number. Cocytus freezes because betrayal is cold — it requires closeness first, then distance. You saw through the ice. Most don't.'",
+    failText: "The Alma Mater closes the book on her lap. The ice thickens. 'You're still frozen, {playerName}. You're rationalizing betrayal or you're too numb to recognize it. The Ninth Circle doesn't punish — it reveals. And what it's revealing about you is that you've gotten comfortable with broken promises. Come back when you can feel the cold again.'"
+  },
+
+  victory: "The ice shatters.\n\nNot all at once — in a slow, spreading crack that begins at your feet and radiates outward until the frozen lake of Cocytus breaks apart into shards that dissolve into mist. The cold lifts. The Townie watches from a stoop, arms crossed, nodding once. The Transfer Student looks up and, for the first time, doesn't look invisible. The Night Watchman tips his chin — a goodbye, or a benediction.\n\nThe Alma Mater rises from her frozen throne. The bronze warms. The open book in her lap catches light that shouldn't exist this far underground.\n\n'You descended through all nine circles, {playerName}. You saw the indecision, the lust, the gluttony, the greed, the wrath, the heresy, the fraud, the violence, and the treachery. Not out there — HERE. In the dorms and the dining halls and the sorority houses and the frat basements and the streets. Columbia's Inferno isn't fiction. It's Tuesday.'\n\nShe pauses.\n\n'But Dante didn't end in Hell. He climbed out. He saw the stars again. That's the point — the descent is supposed to teach you something. Not to condemn the circles, but to recognize them. To see the sin and choose differently. You came from {playerHometown}, you're studying {playerMajor}, and you've walked through every circle of this place. What you do with that knowledge is up to you.'\n\nThe mist clears. Morningside Heights materializes around you — real this time, not allegorical. The sun is out. Students walk past with their headphones in. The campus hums with its usual energy. Everything looks exactly the same.\n\nThe Upperclassman is standing next to you. Hands in pockets. Looking out at campus like they're seeing it for the first time too.\n\n'Here's the thing nobody tells you, {playerName}. Dante wrote three books — Inferno, Purgatorio, Paradiso. Hell, then purgatory, then heaven. Everyone remembers the Inferno. Nobody talks about the fact that it ends in Paradise.'\n\nThey turn to you.\n\n'College can be the same way. Every sin you saw down there — the indecision, the lust, the gluttony, the greed, the wrath, the heresy, the fraud, the violence, the treachery — those aren't just dorm problems. They're freshman problems. They're the things you fall into when you don't know any better. The situationships. The binge drinking. The resume-padding disguised as a personality. The networking that replaces actual friendship. Everyone passes through the Inferno. Most people stay.'\n\nThey start walking toward Broadway, then stop.\n\n'But you don't have to. That's the whole point of the descent — you go through it so you can grow out of it. You recognize the sins so you can choose something better. Make a real friend instead of a connection. Have a real conversation instead of a coffee chat. Enjoy the meal instead of maximizing the swipe. Actually READ the book instead of skimming the SparkNotes.'\n\nThey look back at campus — the limestone, the gates, the students crossing the quad.\n\n'It's possible to make your years here a paradise, {playerName}. Not by avoiding the circles — you can't, they're everywhere — but by seeing them clearly and choosing to be better than what they offer. Grow out of them. That's how you turn the Inferno into something worth remembering.'\n\nThey disappear into the crowd heading to class. You stand on the steps. The sun is warm. Columbia is Columbia.\n\nBut you see it differently now. And that makes all the difference.\n\nCircle Nine — complete.\n\n— THE COLUMBIA INFERNO —\nAbandon all hope, ye who enter housing.\nOr don't. The exit is through the bottom — and the view from the other side is Paradise."
+};
+
 const circleGameData = {
   1: circle1,
-  // 2-9 will be added one floor at a time
+  2: circle2,
+  3: circle3,
+  4: circle4,
+  5: circle5,
+  6: circle6,
+  7: circle7,
+  8: circle8,
+  9: circle9,
 };
 
 // ══════════════════════════════════════════════════════════
@@ -977,6 +2512,24 @@ let state = {
   typing: false,
   typingResolve: null,
 };
+
+// ══════════════════════════════════════════════════════════
+//  TEXT SPEED
+// ══════════════════════════════════════════════════════════
+const speedSettings = [
+  { label: '1x',   ms: 22 },
+  { label: '2x',   ms: 10 },
+  { label: '3x',   ms: 4 },
+  { label: 'Instant', ms: 0 },
+];
+let speedIndex = 0;
+
+function getTypeSpeed() { return speedSettings[speedIndex].ms; }
+
+document.getElementById('speed-toggle').addEventListener('click', () => {
+  speedIndex = (speedIndex + 1) % speedSettings.length;
+  document.getElementById('speed-value').textContent = speedSettings[speedIndex].label;
+});
 
 // Template resolver — replaces {playerName}, {playerMajor}, etc.
 function resolveText(text) {
@@ -1207,10 +2760,18 @@ function showDialogue(text, cssClass, onComplete) {
   state.typing = true;
 
   let i = 0;
-  const speed = 22;
 
   function type() {
     if (!state.typing) {
+      textEl.textContent = text;
+      hint.style.display = 'block';
+      if (onComplete) onComplete();
+      return;
+    }
+    const speed = getTypeSpeed();
+    if (speed === 0) {
+      // Instant mode
+      state.typing = false;
       textEl.textContent = text;
       hint.style.display = 'block';
       if (onComplete) onComplete();
@@ -1365,6 +2926,8 @@ function renderChallenge(challenge) {
 
   if (challenge.type === 'doors') {
     renderDoorsChallenge(challenge);
+  } else if (challenge.type === 'rounds') {
+    renderRoundsChallenge(challenge);
   }
 }
 
@@ -1463,6 +3026,158 @@ function renderDoorsChallenge(ch) {
       renderCurrentScene();
     });
     choicesArea.appendChild(btn);
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  ROUNDS CHALLENGE (DM Gauntlet, etc.)
+// ══════════════════════════════════════════════════════════
+function renderRoundsChallenge(ch) {
+  const area = document.getElementById('challenge-area');
+  const textEl = document.getElementById('dialogue-text');
+  const hint = document.getElementById('click-hint');
+  const choicesArea = document.getElementById('choices-area');
+  hint.style.display = 'none';
+
+  const cState = state.challengeState;
+  if (!cState.phase) {
+    cState.phase = 'intro';
+    cState.currentRound = 0;
+    cState.correctCount = 0;
+  }
+
+  // ── Intro ──
+  if (cState.phase === 'intro') {
+    textEl.className = 'narrator-text';
+    textEl.textContent = resolveText(ch.intro);
+    area.innerHTML = `<div class="challenge-title">${ch.name}</div>`;
+    choicesArea.innerHTML = '';
+
+    const btn = document.createElement('button');
+    btn.className = 'continue-btn';
+    btn.textContent = 'Face the storm \u2192';
+    btn.addEventListener('click', () => {
+      cState.phase = 'round';
+      renderRoundsChallenge(ch);
+    });
+    choicesArea.appendChild(btn);
+    return;
+  }
+
+  // ── Show a round ──
+  if (cState.phase === 'round') {
+    const round = ch.rounds[cState.currentRound];
+    textEl.className = '';
+    textEl.textContent = '';
+
+    area.innerHTML = `
+      <div class="challenge-title">${ch.name}</div>
+      <div class="dm-round-indicator">Message ${cState.currentRound + 1} of ${ch.rounds.length}</div>
+      <div class="dm-container">
+        <div class="dm-header">
+          <span class="dm-sender">${round.sender}</span>
+          <span class="dm-time">${round.time}</span>
+        </div>
+        <div class="dm-text">${resolveText(round.dm)}</div>
+      </div>
+      <div class="dm-score">Resisted: ${cState.correctCount} / ${ch.requiredCorrect} needed</div>
+    `;
+
+    choicesArea.innerHTML = '';
+    round.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      const marker = String.fromCharCode(65 + idx);
+      btn.innerHTML = `<span class="choice-marker">${marker}.</span> ${resolveText(opt.text)}`;
+      btn.addEventListener('click', () => {
+        if (opt.correct) cState.correctCount++;
+        cState.lastCorrect = opt.correct;
+        cState.phase = 'feedback';
+        renderRoundsChallenge(ch);
+      });
+      choicesArea.appendChild(btn);
+    });
+    return;
+  }
+
+  // ── Feedback after a round ──
+  if (cState.phase === 'feedback') {
+    const round = ch.rounds[cState.currentRound];
+    const isCorrect = cState.lastCorrect;
+
+    textEl.className = '';
+    textEl.textContent = '';
+
+    area.innerHTML = `
+      <div class="challenge-title">${ch.name}</div>
+      <div class="challenge-feedback ${isCorrect ? 'success' : 'fail'} visible">
+        ${isCorrect ? round.correctFeedback : round.wrongFeedback}
+      </div>
+      <div class="dm-score">Resisted: ${cState.correctCount} / ${ch.requiredCorrect} needed</div>
+    `;
+
+    choicesArea.innerHTML = '';
+    const isLast = cState.currentRound >= ch.rounds.length - 1;
+
+    const btn = document.createElement('button');
+    btn.className = 'continue-btn';
+    btn.textContent = isLast ? 'See results \u2192' : 'Next message \u2192';
+    btn.addEventListener('click', () => {
+      if (isLast) {
+        cState.phase = cState.correctCount >= ch.requiredCorrect ? 'success' : 'fail';
+      } else {
+        cState.currentRound++;
+        cState.phase = 'round';
+      }
+      renderRoundsChallenge(ch);
+    });
+    choicesArea.appendChild(btn);
+    return;
+  }
+
+  // ── Success ──
+  if (cState.phase === 'success') {
+    textEl.className = 'narrator-text';
+    textEl.textContent = '';
+
+    area.innerHTML = `
+      <div class="challenge-feedback success visible">${resolveText(ch.successText)}</div>
+    `;
+
+    choicesArea.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.className = 'continue-btn';
+    btn.textContent = 'Descend \u2192';
+    btn.addEventListener('click', () => {
+      state.phase = 'victory';
+      area.style.display = 'none';
+      renderCurrentScene();
+    });
+    choicesArea.appendChild(btn);
+    return;
+  }
+
+  // ── Fail — retry ──
+  if (cState.phase === 'fail') {
+    textEl.className = 'narrator-text';
+    textEl.textContent = '';
+
+    area.innerHTML = `
+      <div class="challenge-feedback fail visible">${resolveText(ch.failText)}</div>
+    `;
+
+    choicesArea.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.className = 'continue-btn';
+    btn.textContent = 'Try again \u2192';
+    btn.addEventListener('click', () => {
+      cState.phase = 'round';
+      cState.currentRound = 0;
+      cState.correctCount = 0;
+      renderRoundsChallenge(ch);
+    });
+    choicesArea.appendChild(btn);
+    return;
   }
 }
 
